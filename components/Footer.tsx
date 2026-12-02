@@ -124,7 +124,7 @@ export function Footer() {
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-page/15 py-2 text-sm text-page/75">
             <p>
-              © {site.name} {new Date().getFullYear()}
+              © {new Date().getFullYear()} {site.name}. All rights reserved.
             </p>
             <Link href="/privacy" className={small}>
               Privacy and booking rules
