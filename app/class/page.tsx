@@ -62,7 +62,7 @@ export default function ClassPage() {
           messenger={site.facebook ? messengerUrl(site.facebook) : null}
         />
         <div className="mt-20 grid gap-4 rounded-panel bg-sand p-6 sm:mt-24 sm:p-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-end lg:gap-12">
-          <h2 className="text-balance font-serif text-4xl italic leading-tight sm:text-5xl">
+          <h2 className="text-balance font-serif text-4xl leading-tight sm:text-5xl">
             {c.title}
           </h2>
           <div>

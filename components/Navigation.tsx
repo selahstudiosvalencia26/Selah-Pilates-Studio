@@ -62,13 +62,13 @@ export function Navigation() {
             href="/"
             onClick={() => setOpen(false)}
             aria-label={site.name}
-            className="inline-flex min-h-11 flex-col justify-center whitespace-nowrap font-serif uppercase leading-none lg:justify-self-start"
+            className="inline-flex min-h-11 flex-col justify-center whitespace-nowrap leading-none lg:justify-self-start"
           >
-            <span className={`tracking-[0.12em] transition-[font-size] ${glideTime} ${small ? "text-xl" : "text-xl lg:text-2xl"}`}>
+            <span className={`pl-2 font-script leading-[1.15] transition-[font-size] ${glideTime} ${small ? "text-2xl" : "text-2xl lg:text-[1.9rem]"}`}>
               {site.name.split(" ")[0]}
             </span>
             {/* The second line folds away in the small bar. */}
-            <span className={`overflow-hidden font-sans text-[0.65rem] tracking-[0.28em] transition-[max-height,margin,opacity] ${glideTime} ${small ? "mt-0 max-h-0 opacity-0" : "mt-1 max-h-5 opacity-75"}`}>
+            <span className={`overflow-hidden pl-2 font-sans text-[0.65rem] uppercase tracking-[0.28em] transition-[max-height,margin,opacity] ${glideTime} ${small ? "max-h-0 opacity-0" : "max-h-5 opacity-80"}`}>
               {site.name.split(" ").slice(1).join(" ")}
             </span>
           </Link>

@@ -1,21 +1,22 @@
-import { Homemade_Apple, Lora, Plus_Jakarta_Sans } from "next/font/google";
+import { Homemade_Apple, Karla, Marcellus } from "next/font/google";
 
-// Placeholder pair taken from the reference mood (calm serif headings, clean sans body).
-// The final fonts come from the design direction.
-export const sans = Plus_Jakarta_Sans({
-  subsets: ["latin"],
+// Three faces, each with one job:
+// - script (Homemade Apple): the logo and the opening slogan only. Handwriting is hard to read in anything longer or smaller.
+// - serif (Marcellus): headings. Carved-letter shapes, calm and upright. It has one weight and no italic, so never ask for either.
+// - sans (Karla): everything people read or press.
+export const sans = Karla({
+  subsets: ["latin", "latin-ext"], // latin-ext carries the peso sign
   display: "swap",
-  variable: "--font-jakarta",
+  variable: "--font-karla",
 });
 
-export const serif = Lora({
+export const serif = Marcellus({
   subsets: ["latin"],
   display: "swap",
-  style: ["normal", "italic"],
-  variable: "--font-lora",
+  weight: "400",
+  variable: "--font-marcellus",
 });
 
-// Handwriting, for the slogan only: it is hard to read in anything longer or smaller.
 export const script = Homemade_Apple({
   subsets: ["latin"],
   display: "swap",

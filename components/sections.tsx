@@ -76,7 +76,7 @@ export function PageHero({
       <div className={wrap}>
         <Reveal now className="text-center">
           <Kicker center>{kicker}</Kicker>
-          <h1 className="mx-auto mt-5 max-w-5xl text-balance font-serif text-[length:var(--text-hero)] italic leading-[1.05]">
+          <h1 className="mx-auto mt-5 max-w-5xl text-balance font-serif text-[length:var(--text-hero)] leading-[1.05]">
             {title}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">{text}</p>

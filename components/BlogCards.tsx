@@ -33,7 +33,7 @@ export function Cover({
       ) : (
         <div
           aria-hidden="true"
-          className={`absolute inset-0 flex items-center justify-center font-serif text-5xl italic text-ink/25 ${shade} ${zoom}`}
+          className={`absolute inset-0 flex items-center justify-center font-serif text-5xl text-ink/25 ${shade} ${zoom}`}
         >
           {site.name.split(" ")[0]}
         </div>

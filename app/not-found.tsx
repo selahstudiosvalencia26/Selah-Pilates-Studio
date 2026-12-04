@@ -36,7 +36,7 @@ export default function NotFound() {
             <p className="text-sm uppercase tracking-[0.22em] text-muted">
               Error 404
             </p>
-            <h1 className="mt-5 text-balance font-serif text-4xl italic leading-[1.05] sm:text-6xl">
+            <h1 className="mt-5 text-balance font-serif text-4xl leading-[1.05] sm:text-6xl">
               Take a pause. This page is not here.
             </h1>
             <p className="mt-5 max-w-md text-lg text-muted">

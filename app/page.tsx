@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Drawn } from "@/components/Drawn";
 import { CountUp } from "@/components/CountUp";
 import { LinkButton } from "@/components/Button";
 import { JsonLd } from "@/components/JsonLd";
+import { HeroTitle } from "@/components/HeroTitle";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { Reveal } from "@/components/Reveal";
 import { ScrollText } from "@/components/ScrollText";
@@ -94,14 +96,9 @@ export default function Home() {
             className="relative z-10 flex w-full flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-gutter sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
           >
             <Reveal now>
-              <h1
-                // The padding leaves room for the long tail of the handwritten capital.
-                className={`intro-rise intro-d1 max-w-4xl text-balance pl-[0.4em] font-script text-[clamp(2.25rem,10vw,3.5rem)] leading-[1.55] sm:text-[clamp(3rem,4.4vw,5.25rem)] ${heroPhoto ? "text-page [text-shadow:0_2px_20px_rgb(27_42_53/0.6)]" : ""}`}
-              >
-                {home.hero.title}
-              </h1>
+              <HeroTitle text={home.hero.title} light={heroPhoto} />
               <p
-                className={`intro-rise intro-d2 mt-4 max-w-md text-lg sm:mt-5 sm:text-xl ${heroPhoto ? "text-page/90" : "text-muted"}`}
+                className={`intro-rise intro-d2 mt-2 max-w-xl text-pretty text-lg sm:mt-3 sm:text-xl ${heroPhoto ? "text-page/90" : "text-muted"}`}
               >
                 {home.hero.text}
               </p>
@@ -163,6 +160,7 @@ export default function Home() {
       </div>
 
       {/* About: one big sentence */}
+      <Drawn shape="breath">
       <section className="bg-page py-24 sm:py-32">
         <Reveal className={wrap}>
           <div className="mx-auto max-w-4xl text-center">
@@ -201,14 +199,21 @@ export default function Home() {
           </div>
         </Reveal>
       </section>
+      </Drawn>
       <ClassesSection />
       <ThisWeekSection />
-      <BenefitsSection />
-      <FirstVisitSection />
+      <Drawn shape="loop">
+        <BenefitsSection />
+      </Drawn>
+      <Drawn shape="rise">
+        <FirstVisitSection />
+      </Drawn>
       <InstructorsSection />
       <ReviewsSection />
       <BlogSection />
-      <FaqSection />
+      <Drawn shape="breath">
+        <FaqSection />
+      </Drawn>
       <JsonLd data={faqJsonLd} />
       <LocationSection />
     </>

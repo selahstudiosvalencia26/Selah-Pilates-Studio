@@ -16,8 +16,8 @@
 
   --radius-panel: 1.5rem;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-sans: var(--font-karla), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-marcellus), ui-serif, Georgia, serif;
   --font-script: var(--font-apple), cursive;
 
   --text-body: 1.1875rem;
