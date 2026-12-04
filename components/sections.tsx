@@ -195,34 +195,40 @@ export function BenefitsSection() {
   return (
     <section className="bg-page pb-24 sm:pb-32">
       <Reveal className={wrap}>
-        <Kicker>{home.benefits.kicker}</Kicker>
-        <div className={headerGrid}>
-          <h2 className={h2}>{home.benefits.title}</h2>
-          <p className="text-muted md:justify-self-end">{home.benefits.text}</p>
-        </div>
-        <div className="mt-12 grid gap-8 md:grid-cols-[1fr_1.3fr] md:gap-10">
+        {/* One calm panel: the photo on one side, the reasons as a plain list on the other. */}
+        <div className="grid gap-3 rounded-panel bg-sand p-3 lg:grid-cols-2">
           <PhotoSlot
             slot="home-benefits"
-            sizes="(min-width: 768px) 70vw, 180vw"
+            sizes="(min-width: 1024px) 70vw, 180vw"
             src={null}
             alt={home.benefits.photoAlt}
             hint={home.benefits.photoHint}
-            className="aspect-[4/5] w-full md:aspect-auto md:min-h-[28rem]"
+            className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-[36rem]"
           />
-          <ul className="grid content-start gap-x-10 sm:grid-cols-2">
-            {home.benefits.items.map((item) => {
-              const Icon = benefitIcons[item.icon as keyof typeof benefitIcons];
-              return (
-                <li key={item.title} className="border-t border-line py-8">
-                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-sand">
-                    <Icon aria-hidden="true" size={20} />
-                  </span>
-                  <h3 className="mt-4 text-lg font-medium">{item.title}</h3>
-                  <p className="mt-2 text-muted">{item.text}</p>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="px-3 pb-1 pt-6 sm:px-8 sm:py-8 lg:px-10 lg:py-8">
+            <Kicker>{home.benefits.kicker}</Kicker>
+            <h2 className={`mt-4 ${h2}`}>{home.benefits.title}</h2>
+            <p className="mt-3 max-w-md text-muted">{home.benefits.text}</p>
+            <ul className="mt-8 [&:has(li:hover)>li:not(:hover)]:opacity-60">
+              {home.benefits.items.map((item) => {
+                const Icon = benefitIcons[item.icon as keyof typeof benefitIcons];
+                return (
+                  <li key={item.title} className="group relative flex gap-4 py-5 transition-opacity duration-600 motion-reduce:transition-none sm:gap-6">
+                    {/* The rule above each reason draws in with the scroll, and turns navy under the pointer. */}
+                    <span aria-hidden="true" className="rule-draw absolute inset-x-0 top-0 h-px bg-ink/15" />
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-ink transition-[scale] duration-700 ease-[var(--ease-out)] group-hover:scale-x-100 motion-reduce:transition-none" />
+                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-page transition-[background-color,color] duration-500 group-hover:bg-ink group-hover:text-page motion-reduce:transition-none">
+                      <Icon aria-hidden="true" size={20} />
+                    </span>
+                    <div className="transition-[translate] duration-500 ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transition-none">
+                      <h3 className="font-serif text-2xl leading-tight sm:text-[1.75rem]">{item.title}</h3>
+                      <p className="mt-1.5 max-w-md text-base text-muted">{item.text}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </div>
       </Reveal>
     </section>

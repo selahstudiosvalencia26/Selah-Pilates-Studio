@@ -2,6 +2,7 @@ import Link from "next/link";
 import { PostCard } from "@/components/BlogCards";
 import { NextClasses } from "@/components/NextClasses";
 import { Reveal } from "@/components/Reveal";
+import { Sketch } from "@/components/Sketch";
 import { h2, Kicker, wrap } from "@/components/sections";
 import { bookHref } from "@/content/booking";
 import { PLACEHOLDERS } from "@/content/placeholders";
@@ -34,20 +35,43 @@ export function ThisWeekSection() {
   );
 }
 
+// One drawing for each step: a calendar to pick a time, a ticket for the slot, a water bottle to bring.
+const STEP_DRAWINGS = [
+  ["M34 22H86V74H34Z", "M34 36H86", "M47 15V28", "M73 15V28", "M62 50H74V62H62Z"],
+  ["M26 28H94V39a7 7 0 0 0 0 14V64H26V53a7 7 0 0 0 0-14Z", "M49 46l8 8l15-16"],
+  ["M52 14H68V24H52Z", "M52 24L45 36V73a5 5 0 0 0 5 5H70a5 5 0 0 0 5-5V36L68 24", "M45 48H75", "M45 62H75"],
+];
+
 export function FirstVisitSection() {
   return (
     <section className="bg-page pb-24 sm:pb-32">
       <Reveal className={wrap}>
         <Kicker>New here?</Kicker>
         <h2 className={`mt-4 ${h2}`}>{home.first.title}</h2>
-        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+        {/* The same hover as the next classes cards: navy spreads from the number, the drawing redraws, the others step back. */}
+        <ol className="mt-10 grid gap-4 md:grid-cols-3 [&:has(li:hover)>li:not(:hover)]:opacity-75">
           {home.first.steps.map((step, i) => (
-            <li key={step.title} className="rounded-3xl bg-sand p-7">
-              <span className="inline-flex size-10 items-center justify-center rounded-full bg-ink text-page">
+            <li
+              key={step.title}
+              className="group relative isolate overflow-hidden rounded-panel bg-sand p-7 transition-[color,translate,box-shadow,opacity] duration-600 ease-[var(--ease-out)] hover:-translate-y-1 hover:text-page hover:shadow-[0_18px_40px_rgb(27_42_53/0.18)] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+            >
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 bg-ink [clip-path:circle(0_at_3rem_3rem)] transition-[clip-path] duration-900 ease-[var(--ease-out)] group-hover:[clip-path:circle(150%_at_3rem_3rem)] motion-reduce:transition-none"
+              />
+              <Sketch
+                paths={STEP_DRAWINGS[i % STEP_DRAWINGS.length]}
+                className="absolute right-4 top-4 -z-10 w-28 [stroke-opacity:0.18] transition-[stroke-opacity] duration-600 group-hover:[stroke-opacity:0.4] motion-reduce:transition-none"
+              />
+              <span className="inline-flex size-10 items-center justify-center rounded-full bg-ink text-page transition-[background-color,color] duration-600 group-hover:bg-page group-hover:text-ink motion-reduce:transition-none">
                 {i + 1}
               </span>
-              <h3 className="mt-5 text-xl font-medium">{step.title}</h3>
-              <p className="mt-2 text-muted">{step.text}</p>
+              <h3 className="mt-8 font-serif text-3xl leading-tight transition-[translate] duration-600 ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transition-none">
+                {step.title}
+              </h3>
+              <p className="mt-2 text-muted transition-[color,translate] delay-75 duration-600 ease-[var(--ease-out)] group-hover:translate-x-1 group-hover:text-page/80 motion-reduce:transition-none">
+                {step.text}
+              </p>
             </li>
           ))}
         </ol>

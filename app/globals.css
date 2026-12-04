@@ -358,12 +358,28 @@ button:disabled,
   outline-color: var(--color-page);
 }
 
-/* The sky drawings on the next classes cards draw themselves again under the pointer. */
-@keyframes sky-draw {
+/* The line drawings on cards draw themselves again under the pointer. */
+@keyframes sketch-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
-.sky path { stroke-dasharray: 1 1; }
+.sketch path { stroke-dasharray: 1 1; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  a:hover > .sky path { animation: sky-draw 1.4s var(--ease-out) both; }
+  .group:hover > .sketch path { animation: sketch-draw 1.4s var(--ease-out) both; }
+}
+
+/* A thin rule that draws across as it scrolls into view. Browsers without scroll timelines just show it. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rule-draw {
+      transform-origin: left;
+      animation: rule-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+  }
+}
+@keyframes rule-draw {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
