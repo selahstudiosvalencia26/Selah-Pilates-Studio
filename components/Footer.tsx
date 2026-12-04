@@ -35,7 +35,7 @@ export function Footer() {
       <div className="on-dark rounded-panel bg-ink px-6 pt-8 text-page sm:px-12 sm:pt-10">
         <div className="mx-auto max-w-page">
           <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-            <p className="text-balance font-serif text-[clamp(1.75rem,3vw,2.5rem)] italic leading-tight">
+            <p className="text-balance pl-[0.4em] font-script text-[clamp(1.5rem,2.4vw,2.25rem)] leading-[1.7]">
               {site.tagline}
             </p>
             <Link

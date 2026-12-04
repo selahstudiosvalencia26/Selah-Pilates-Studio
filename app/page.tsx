@@ -90,12 +90,13 @@ export default function Home() {
           )}
           </div>
           <div
-            // Along the bottom, over the floor, lined up with the menu above.
-            className="relative z-10 mx-auto flex w-full max-w-[72rem] flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-8 sm:pb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pb-14 lg:pr-2"
+            // Along the bottom, over the floor, out to the edges of the card and in line with the menu above.
+            className="relative z-10 flex w-full flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-gutter sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
           >
             <Reveal now>
               <h1
-                className={`intro-rise intro-d1 max-w-3xl text-balance font-serif text-[clamp(3.25rem,15vw,4.5rem)] italic leading-[1.02] sm:text-[length:var(--text-hero)] sm:leading-[1.02] ${heroPhoto ? "text-page" : ""}`}
+                // The padding leaves room for the long tail of the handwritten capital.
+                className={`intro-rise intro-d1 max-w-4xl text-balance pl-[0.4em] font-script text-[clamp(2.25rem,10vw,3.5rem)] leading-[1.55] sm:text-[clamp(3rem,4.4vw,5.25rem)] ${heroPhoto ? "text-page [text-shadow:0_2px_20px_rgb(27_42_53/0.6)]" : ""}`}
               >
                 {home.hero.title}
               </h1>

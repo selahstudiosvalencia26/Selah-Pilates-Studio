@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { sans, serif } from "@/lib/fonts";
+import { sans, script, serif } from "@/lib/fonts";
 import { siteUrl } from "@/lib/seo";
 import { classes } from "@/content/classes";
 import { hours } from "@/content/hours";
@@ -88,7 +88,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable} ${script.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
           Skip to content

@@ -9,8 +9,9 @@ import { askHref, bookHref } from "@/content/booking";
 import { pages } from "@/content/pages";
 import { LinkButton } from "@/components/Button";
 import { NavLinks } from "@/components/NavLinks";
+import { useNavScroll } from "@/components/useNavScroll";
 
-// A compact floating bar, centered and always fixed at the top.
+// A floating bar, centered and fixed at the top.
 export function Navigation() {
   const pathname = usePathname();
   // Already on the classes: the button asks for a booking rather than reloading the same page.
@@ -19,20 +20,14 @@ export function Navigation() {
   // Only the first load of the home page plays the intro. Later page changes show the bar at once.
   const [intro] = useState(pathname === "/");
 
-  // On a phone, at the top of the home page, the header is see-through so the photo fills the screen. It turns into the white bar
-  // as soon as the page is scrolled. Only when there really is a photo behind it, or the white words would not be readable.
-  const [overPhoto, setOverPhoto] = useState(false);
-  useEffect(() => {
-    const check = () =>
-      setOverPhoto(
-        window.scrollY < 24 &&
-          Boolean(document.querySelector("[data-hero-photo]")),
-      );
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    return () => window.removeEventListener("scroll", check);
-  }, [pathname]);
-  const clear = overPhoto && !open;
+  // At the top the bar is wide, and see-through when a photo is behind it. Once scrolled it draws in to a small frosted pill,
+  // slips away while reading downwards and returns on the way back up.
+  const { atTop, away, overPhoto } = useNavScroll(pathname);
+  // Only see-through when there really is a photo behind it, or the white words would not be readable.
+  const clear = atTop && overPhoto && !open;
+  const small = !atTop && !open;
+  const hidden = away && !open;
+  const glideTime = "duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
 
   useEffect(() => {
     if (!open) return;
@@ -57,10 +52,11 @@ export function Navigation() {
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-5 z-50 flex flex-col items-center px-gutter max-sm:px-6 sm:top-9 ${intro ? "intro-nav" : ""}`}
+        // Reached with the keyboard while hidden, it comes back into view.
+        className={`fixed inset-x-0 top-5 z-50 flex flex-col items-center px-gutter transition-[translate] focus-within:translate-y-0 max-sm:px-6 sm:top-9 ${glideTime} ${hidden ? "-translate-y-[calc(100%+3rem)]" : small ? "-translate-y-2 sm:-translate-y-6" : ""} ${intro ? "intro-nav" : ""}`}
       >
         <div
-          className={`flex w-full items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 transition-[background-color,box-shadow,color,backdrop-filter] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:pl-7 lg:grid lg:max-w-6xl lg:grid-cols-[1fr_auto_1fr] lg:gap-6 lg:py-2 lg:pl-8 lg:pr-2 ${clear ? "bg-page/0 text-page shadow-[0_8px_30px_rgb(27_42_53/0),0_0_0_1px_rgb(188_211_226/0)]" : "bg-page text-ink shadow-[0_10px_34px_rgb(27_42_53/0.12),0_0_0_1px_var(--color-line)]"}`}
+          className={`flex w-full items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 transition-[max-width,padding,background-color,box-shadow,color,backdrop-filter] sm:pl-7 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 ${glideTime} ${small ? "lg:max-w-[58rem] lg:py-1.5 lg:pl-7 lg:pr-2" : clear ? "sm:px-5 lg:max-w-full lg:px-5 lg:py-2" : "lg:max-w-[85rem] lg:py-2 lg:pl-8 lg:pr-2"} ${clear ? "bg-page/0 text-page shadow-[0_8px_30px_rgb(27_42_53/0),0_0_0_1px_rgb(188_211_226/0)]" : small ? "bg-page/80 text-ink shadow-[0_14px_40px_rgb(27_42_53/0.16),0_0_0_1px_var(--color-line)] backdrop-blur-xl" : "bg-page text-ink shadow-[0_10px_34px_rgb(27_42_53/0.12),0_0_0_1px_var(--color-line)]"}`}
         >
           <Link
             href="/"
@@ -68,10 +64,11 @@ export function Navigation() {
             aria-label={site.name}
             className="inline-flex min-h-11 flex-col justify-center whitespace-nowrap font-serif uppercase leading-none lg:justify-self-start"
           >
-            <span className="text-xl tracking-[0.12em] lg:text-2xl">
+            <span className={`tracking-[0.12em] transition-[font-size] ${glideTime} ${small ? "text-xl" : "text-xl lg:text-2xl"}`}>
               {site.name.split(" ")[0]}
             </span>
-            <span className="mt-1 font-sans text-[0.65rem] tracking-[0.28em] opacity-75">
+            {/* The second line folds away in the small bar. */}
+            <span className={`overflow-hidden font-sans text-[0.65rem] tracking-[0.28em] transition-[max-height,margin,opacity] ${glideTime} ${small ? "mt-0 max-h-0 opacity-0" : "mt-1 max-h-5 opacity-75"}`}>
               {site.name.split(" ").slice(1).join(" ")}
             </span>
           </Link>
