@@ -75,30 +75,33 @@ export default function Home() {
             priority
             // Full screen. On an upright phone the wide photo is cropped at the sides, so it is drawn far wider than the screen.
             sizes="(orientation: portrait) 180vh, 100vw"
-            className="hero-photo absolute inset-0 !rounded-none"
+            // With no photo yet, the note sits at the top, clear of the words along the bottom.
+            className="hero-photo absolute inset-0 !rounded-none [&[role=img]]:items-start [&[role=img]]:pt-32"
           />
           {heroPhoto && (
             <div
               aria-hidden="true"
               data-hero-photo
-              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.55)_0%,rgb(27_42_53/0.05)_28%,rgb(27_42_53/0.2)_48%,rgb(27_42_53/0.92)_100%)] sm:bg-[linear-gradient(to_bottom,rgb(27_42_53/0.5),rgb(27_42_53/0.3),rgb(27_42_53/0.6))]"
+              // Only the edges are shaded (behind the menu and behind the words), so the room itself stays bright.
+              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.55)_0%,rgb(27_42_53/0.05)_28%,rgb(27_42_53/0.2)_48%,rgb(27_42_53/0.92)_100%)] sm:bg-[linear-gradient(to_top_right,rgb(27_42_53/0.6),rgb(27_42_53/0)_55%),linear-gradient(to_bottom,rgb(27_42_53/0.5)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_45%,rgb(27_42_53/0.45)_70%,rgb(27_42_53/0.8)_100%)]"
             />
           )}
           <div
-            className={`${wrap} relative z-10 flex flex-1 flex-col justify-end pb-6 pt-28 max-sm:px-6 sm:justify-start sm:pb-10 sm:pt-44`}
+            // Along the bottom, over the floor, lined up with the menu above.
+            className="relative z-10 mx-auto flex w-full max-w-[72rem] flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-8 sm:pb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pb-14 lg:pr-2"
           >
-            <Reveal now className="sm:text-center">
+            <Reveal now>
               <h1
-                className={`intro-rise intro-d1 mx-auto max-w-5xl text-balance font-serif text-[clamp(3.25rem,15vw,4.5rem)] italic leading-[1.02] sm:text-[length:var(--text-hero)] sm:leading-[1.05] ${heroPhoto ? "text-page" : ""}`}
+                className={`intro-rise intro-d1 max-w-3xl text-balance font-serif text-[clamp(3.25rem,15vw,4.5rem)] italic leading-[1.02] sm:text-[length:var(--text-hero)] sm:leading-[1.02] ${heroPhoto ? "text-page" : ""}`}
               >
                 {home.hero.title}
               </h1>
               <p
-                className={`intro-rise intro-d2 mt-4 max-w-md text-lg sm:mx-auto sm:mt-5 sm:text-balance ${heroPhoto ? "text-page/90" : "text-muted"}`}
+                className={`intro-rise intro-d2 mt-4 max-w-md text-lg sm:mt-5 sm:text-xl ${heroPhoto ? "text-page/90" : "text-muted"}`}
               >
                 {home.hero.text}
               </p>
-              <div className="intro-rise intro-d3 mt-6 grid grid-cols-[1.5fr_1fr] gap-2 [&>a]:whitespace-nowrap [&>a]:max-sm:px-3 sm:mt-8 sm:flex sm:justify-center">
+              <div className="intro-rise intro-d3 mt-6 grid grid-cols-[1.5fr_1fr] gap-2 [&>a]:whitespace-nowrap [&>a]:max-sm:px-3 sm:mt-8 sm:flex">
                 <LinkButton
                   href={bookHref}
                   variant={heroPhoto ? "light" : "dark"}
@@ -124,36 +127,34 @@ export default function Home() {
                 </ul>
               )}
             </Reveal>
-          </div>
 
-          {/* Bottom-left of the card, at the same inset as the photo note on the right */}
-          <Reveal
-            now
-            className="intro-rise intro-d4 absolute bottom-0 left-0 z-10 hidden p-8 sm:block sm:p-10"
-          >
-            <div className={`w-72 ${heroPhoto ? "text-page" : ""}`}>
-              <p
-                className={`text-base ${heroPhoto ? "text-page/85" : "text-muted"}`}
+            <Reveal now className="intro-rise intro-d4 hidden shrink-0 lg:block">
+              <div
+                className={`w-72 rounded-panel border px-6 py-5 backdrop-blur-md ${heroPhoto ? "border-page/20 bg-ink/35 text-page" : "border-ink/15"}`}
               >
-                {home.hero.pointsTitle}
-              </p>
-              <ol className="mt-4">
-                {home.hero.points.map((point, i) => (
-                  <li
-                    key={point}
-                    className={`flex items-baseline border-b py-3 text-base first:border-t ${heroPhoto ? "border-page/30" : "border-ink/20"}`}
-                  >
-                    <span
-                      className={`w-10 shrink-0 tabular-nums ${heroPhoto ? "text-page/80" : "text-muted"}`}
+                <p
+                  className={`text-base ${heroPhoto ? "text-page/85" : "text-muted"}`}
+                >
+                  {home.hero.pointsTitle}
+                </p>
+                <ol className="mt-3">
+                  {home.hero.points.map((point, i) => (
+                    <li
+                      key={point}
+                      className={`flex items-baseline border-t py-3 text-base last:pb-0 ${heroPhoto ? "border-page/25" : "border-ink/20"}`}
                     >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    {point}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </Reveal>
+                      <span
+                        className={`w-10 shrink-0 tabular-nums ${heroPhoto ? "text-page/80" : "text-muted"}`}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      {point}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </Reveal>
+          </div>
         </section>
       </div>
 
