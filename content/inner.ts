@@ -13,7 +13,7 @@ export const inner = {
     intro:
       (about.header as { intro?: string }).intro?.trim() ||
       "Mindful, guided pilates in Valencia City, Bukidnon.",
-    storyKicker: "The studio",
+    storyKicker: (about.header as { storyTitle?: string }).storyTitle?.trim() || "The studio",
     story: about.header.text,
     photoNote: "Photos of the studio are coming soon.",
     photoHints: [

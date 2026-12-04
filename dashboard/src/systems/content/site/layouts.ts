@@ -76,7 +76,7 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
     },
     {
       title: "Next classes",
-      note: "The next class times under the row of classes. The times come from Bookings, on the Schedule tab.",
+      note: "The next four class times, shown as cards under the row of classes. The times come from Bookings, on the Schedule tab.",
       fields: [
         { path: ["week", "title"], label: "Heading", type: "text" },
         { path: ["week", "text"], label: "Line under it", type: "text" },
@@ -84,7 +84,7 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
     },
     {
       title: "Why pilates",
-      note: "Four short benefits, each with a small picture.",
+      note: "A photo on the left, and four short benefits beside it.",
       fields: [
         { path: ["benefits", "title"], label: "Heading", type: "text" },
         { path: ["benefits", "text"], label: "Line under it", type: "text" },
@@ -99,7 +99,7 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
     },
     {
       title: "Your first class",
-      note: "Three steps for someone new.",
+      note: "Three steps for someone new. The cards have drawings in this order: calendar, ticket, water bottle.",
       fields: [
         { path: ["first", "title"], label: "Heading", type: "text" },
         { path: ["first", "steps"], label: "The three steps", type: "pairs", fixed: true },
@@ -141,13 +141,20 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
   about: [
     {
       title: "Top of the page",
-      note: "The heading, a short line under it, and the longer story under the photos.",
+      note: "The heading, one short line under it, then three photos.",
       fields: [
         { path: ["header", "title"], label: "Heading", type: "text" },
         { path: ["header", "intro"], label: "Short line under the heading", type: "text", hint: "One short sentence. Left empty, a ready line is shown." },
-        { path: ["header", "text"], label: "About the studio", type: "long", hint: "The longer words. Shown under the photos." },
       ],
       photos: ["about-main", "about-side-1", "about-side-2"],
+    },
+    {
+      title: "The studio",
+      note: "The longer words about the studio, shown under the photos.",
+      fields: [
+        { path: ["header", "storyTitle"], label: "Small heading", type: "text", hint: "Left empty, it says \"The studio\"." },
+        { path: ["header", "text"], label: "About the studio", type: "long", hint: "Leave an empty line to start a new paragraph." },
+      ],
     },
     {
       title: "The method",
@@ -170,8 +177,9 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
         { path: ["name", "text"], label: "Text", type: "long" },
         {
           path: ["name", "note"],
-          label: "Studio story",
+          label: "Small line under it",
           type: "long",
+          hint: "While it ends with \"coming soon\", customers do not see it.",
         },
       ],
     },
