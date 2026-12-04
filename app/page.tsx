@@ -65,7 +65,9 @@ export default function Home() {
     <>
       {/* Hero: full width on purpose (an exception to the page max width), the nav floats on top */}
       <div className="p-3 sm:p-5">
-        <section className="hero-intro relative flex h-[calc(100dvh-1.5rem)] min-h-[30rem] flex-col overflow-hidden rounded-panel bg-stone sm:h-[calc(100dvh-2.5rem)]">
+        <section className={`hero-intro relative flex h-[calc(100dvh-1.5rem)] min-h-[30rem] flex-col overflow-hidden rounded-panel sm:h-[calc(100dvh-2.5rem)] ${heroPhoto ? "bg-ink sm:bg-stone" : "bg-stone"}`}>
+          {/* On phones the photo fills the top two thirds only: more of the room shows, and the words sit on plain navy. */}
+          <div className={`absolute inset-0 overflow-hidden ${heroPhoto ? "max-sm:bottom-[34%]" : ""}`}>
           <PhotoSlot
             slot="home-hero"
             src={home.heroImage.src}
@@ -83,9 +85,10 @@ export default function Home() {
               aria-hidden="true"
               data-hero-photo
               // Only the edges are shaded (behind the menu and behind the words), so the room itself stays bright.
-              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.55)_0%,rgb(27_42_53/0.05)_28%,rgb(27_42_53/0.2)_48%,rgb(27_42_53/0.92)_100%)] sm:bg-[linear-gradient(to_top_right,rgb(27_42_53/0.6),rgb(27_42_53/0)_55%),linear-gradient(to_bottom,rgb(27_42_53/0.5)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_45%,rgb(27_42_53/0.45)_70%,rgb(27_42_53/0.8)_100%)]"
+              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.55)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_42%,rgb(27_42_53/0.65)_70%,rgb(27_42_53)_100%)] sm:bg-[linear-gradient(to_top_right,rgb(27_42_53/0.6),rgb(27_42_53/0)_55%),linear-gradient(to_bottom,rgb(27_42_53/0.5)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_45%,rgb(27_42_53/0.45)_70%,rgb(27_42_53/0.8)_100%)]"
             />
           )}
+          </div>
           <div
             // Along the bottom, over the floor, lined up with the menu above.
             className="relative z-10 mx-auto flex w-full max-w-[72rem] flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-8 sm:pb-12 lg:flex-row lg:items-end lg:justify-between lg:gap-10 lg:pb-14 lg:pr-2"
