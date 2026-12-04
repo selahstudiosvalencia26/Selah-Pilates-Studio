@@ -75,7 +75,7 @@ export function ScrollLine({ children }: { children: ReactNode }) {
     // The sections inside give up their own white so the line can pass behind their words, cards and photos.
     <div ref={box} className="relative isolate overflow-x-clip bg-page [&>section]:bg-transparent">
       <svg ref={svg} aria-hidden="true" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 -z-10 size-full">
-        <path ref={line} fill="none" strokeWidth={2.5} strokeLinecap="round" className="stroke-accent/55" style={{ opacity: 0 }} />
+        <path ref={line} fill="none" strokeWidth={1.5} strokeLinecap="round" className="stroke-accent/30" style={{ opacity: 0 }} />
       </svg>
       {children}
     </div>
