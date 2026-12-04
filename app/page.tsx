@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Drawn } from "@/components/Drawn";
+import { ScrollLine } from "@/components/ScrollLine";
 import { CountUp } from "@/components/CountUp";
 import { LinkButton } from "@/components/Button";
 import { JsonLd } from "@/components/JsonLd";
@@ -159,63 +159,58 @@ export default function Home() {
         </section>
       </div>
 
-      {/* About: one big sentence */}
-      <Drawn shape="breath">
-      <section className="bg-page py-24 sm:py-32">
-        <Reveal className={wrap}>
-          <div className="mx-auto max-w-4xl text-center">
-            <Kicker center>{home.about.kicker}</Kicker>
-            <h2 className="sr-only">{home.about.title}</h2>
-            <ScrollText
-              lead={lead}
-              rest={rest.join(" ")}
-              className="mt-8 text-2xl leading-snug sm:text-3xl"
-            />
-            <p className="mt-6 text-base text-muted">
-              {written(home.about.storyNote, STORY_PLACEHOLDER)}
-            </p>
-            {/* Numbers row: placeholders until real numbers are added in content/home.ts (about.stats) */}
-            <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
-              {(home.about.stats.length > 0
-                ? home.about.stats
-                : [0, 1, 2, 3].map(() => ({
-                    value: "—",
-                    label: home.about.statsEmptyLabel,
-                  }))
-              ).map((stat, i) => (
-                <div
-                  key={`${stat.label}-${i}`}
-                  className="flex flex-col-reverse justify-end"
-                >
-                  <dt className="mx-auto mt-3 max-w-[10rem] text-base text-muted">
-                    {stat.label}
-                  </dt>
-                  <dd className="font-serif text-4xl sm:text-5xl">
-                    <CountUp value={stat.value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </Reveal>
-      </section>
-      </Drawn>
-      <ClassesSection />
-      <ThisWeekSection />
-      <Drawn shape="loop">
+      {/* Everything under the opening picture shares one line, drawn as the page scrolls. */}
+      <ScrollLine>
+        {/* About: one big sentence */}
+        <section className="bg-page py-24 sm:py-32">
+          <Reveal className={wrap}>
+            <div className="mx-auto max-w-4xl text-center">
+              <Kicker center>{home.about.kicker}</Kicker>
+              <h2 className="sr-only">{home.about.title}</h2>
+              <ScrollText
+                lead={lead}
+                rest={rest.join(" ")}
+                className="mt-8 text-2xl leading-snug sm:text-3xl"
+              />
+              <p className="mt-6 text-base text-muted">
+                {written(home.about.storyNote, STORY_PLACEHOLDER)}
+              </p>
+              {/* Numbers row: placeholders until real numbers are added in content/home.ts (about.stats) */}
+              <dl className="mt-16 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
+                {(home.about.stats.length > 0
+                  ? home.about.stats
+                  : [0, 1, 2, 3].map(() => ({
+                      value: "—",
+                      label: home.about.statsEmptyLabel,
+                    }))
+                ).map((stat, i) => (
+                  <div
+                    key={`${stat.label}-${i}`}
+                    className="flex flex-col-reverse justify-end"
+                  >
+                    <dt className="mx-auto mt-3 max-w-[10rem] text-base text-muted">
+                      {stat.label}
+                    </dt>
+                    <dd className="font-serif text-4xl sm:text-5xl">
+                      <CountUp value={stat.value} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </Reveal>
+        </section>
+        <ClassesSection />
+        <ThisWeekSection />
         <BenefitsSection />
-      </Drawn>
-      <Drawn shape="rise">
         <FirstVisitSection />
-      </Drawn>
-      <InstructorsSection />
-      <ReviewsSection />
-      <BlogSection />
-      <Drawn shape="breath">
+        <InstructorsSection />
+        <ReviewsSection />
+        <BlogSection />
         <FaqSection />
-      </Drawn>
-      <JsonLd data={faqJsonLd} />
-      <LocationSection />
+        <JsonLd data={faqJsonLd} />
+        <LocationSection />
+      </ScrollLine>
     </>
   );
 }
