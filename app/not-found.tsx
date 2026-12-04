@@ -55,6 +55,7 @@ export default function NotFound() {
           <div className="relative min-h-64 lg:min-h-[32rem]">
             <PhotoSlot
               slot="home-hero"
+              sizes="(min-width: 1024px) 70vw, 180vw"
               src={home.heroImage.src}
               alt=""
               className="absolute inset-0 !rounded-none"

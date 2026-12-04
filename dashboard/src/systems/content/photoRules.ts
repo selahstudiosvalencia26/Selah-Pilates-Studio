@@ -8,11 +8,11 @@ import { z } from "zod";
 // what arrives really is a WebP, by its first bytes, and that it is not too big.
 export const PHOTO_LIMITS = {
   /** The longest side of the finished photo, in pixels. */
-  longSide: 1600,
+  longSide: 2560,
   /** A photo smaller than this on its longest side looks soft on a big screen. */
   minLongSide: 600,
   /** The largest finished photo, in bytes. */
-  maxBytes: 600 * 1024,
+  maxBytes: 900 * 1024, // the photo storage refuses anything over 1 MB
   /** The largest file the person may choose, in MB. Phone photos are a few MB. */
   pickMaxMb: 15,
   /** How many photos may be saved in one go. */

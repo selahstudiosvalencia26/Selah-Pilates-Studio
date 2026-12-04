@@ -12,6 +12,8 @@ type Props = {
   hint?: string;
   /** Which side the hint sits on. */
   hintSide?: "left" | "right";
+  /** How wide the photo is shown, so the browser fetches a big enough copy. */
+  sizes?: string;
 };
 
 // Shows the client's photo when there is one. Until then, a quiet empty frame that says what to add.
@@ -23,6 +25,8 @@ export function PhotoSlot({
   priority = false,
   hint,
   hintSide = "left",
+  // Frames crop the photo to fill them, so it is often drawn wider than the frame: ask for more than the frame's own width.
+  sizes = "(min-width: 768px) 70vw, 140vw",
 }: Props) {
   const saved = slot ? savedPhoto(slot) : null;
   const src = saved?.src ?? fallback;
@@ -40,7 +44,8 @@ export function PhotoSlot({
           alt={alt}
           fill
           priority={priority}
-          sizes="(min-width: 1152px) 1152px, 100vw"
+          sizes={sizes}
+          quality={90}
           className="object-cover"
           style={position ? { objectPosition: position } : undefined}
         />

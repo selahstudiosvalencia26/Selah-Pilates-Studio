@@ -72,6 +72,7 @@ export default async function BlogPostPage({ params }: Props) {
               src={null}
               alt=""
               priority
+              sizes="(min-width: 1152px) 1152px, 100vw"
               className="aspect-[16/9] w-full"
             />
           </div>

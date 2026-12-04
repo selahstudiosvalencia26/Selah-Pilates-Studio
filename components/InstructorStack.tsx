@@ -74,7 +74,8 @@ export function InstructorStack({
                 src={current.image}
                 alt={current.name}
                 fill
-                sizes="24rem"
+                sizes="(min-width: 768px) 50rem, 180vw"
+                quality={90}
                 className={`object-cover ${ease} group-hover:scale-[1.03] group-focus-within:scale-[1.03] motion-reduce:group-hover:scale-100`}
                 style={{
                   objectPosition: current.imagePosition ?? undefined,

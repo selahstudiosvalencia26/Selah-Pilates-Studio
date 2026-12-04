@@ -135,7 +135,7 @@ describe("photos", () => {
     expect(
       await msg(
         photoForm([{ slot: "home-hero", alt: "x", fileKey: "file-0" }], {
-          "file-0": webp(700 * 1024),
+          "file-0": webp(950 * 1024),
         }),
       ),
     ).toMatch(/too heavy/);

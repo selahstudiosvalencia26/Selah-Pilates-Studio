@@ -25,6 +25,7 @@ export function Cover({
       {savedPhoto(slot) ? (
         <PhotoSlot
           slot={`list-blog-${post.slug}`}
+          sizes="(min-width: 1024px) 45vw, (min-width: 640px) 70vw, 140vw"
           src={null}
           alt=""
           className={`absolute inset-0 !rounded-none ${zoom}`}

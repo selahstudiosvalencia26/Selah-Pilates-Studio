@@ -12,6 +12,7 @@ const isOurs = (request: string, context: string) =>
 const nextConfig: NextConfig = {
   // Checks (npm run check) build into their own folder, so they never break a running dev server.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  images: { qualities: [75, 90] }, // 90 for the photos: 75 looks soft
   webpack(config, { dev, webpack }) {
     if (dev) {
       config.plugins.push(

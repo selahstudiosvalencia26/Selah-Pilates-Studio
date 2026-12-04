@@ -203,6 +203,7 @@ export function BenefitsSection() {
         <div className="mt-12 grid gap-8 md:grid-cols-[1fr_1.3fr] md:gap-10">
           <PhotoSlot
             slot="home-benefits"
+            sizes="(min-width: 768px) 70vw, 180vw"
             src={null}
             alt={home.benefits.photoAlt}
             hint={home.benefits.photoHint}

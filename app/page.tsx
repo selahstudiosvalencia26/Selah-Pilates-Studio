@@ -73,6 +73,8 @@ export default function Home() {
             hint={home.heroImage.hint}
             hintSide="right"
             priority
+            // Full screen. On an upright phone the wide photo is cropped at the sides, so it is drawn far wider than the screen.
+            sizes="(orientation: portrait) 180vh, 100vw"
             className="hero-photo absolute inset-0 !rounded-none"
           />
           {heroPhoto && (

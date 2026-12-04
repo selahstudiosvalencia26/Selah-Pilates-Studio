@@ -48,7 +48,7 @@ export async function preparePhoto(file: File): Promise<Prepared> {
   canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
-  for (const quality of [0.85, 0.75, 0.65, 0.55]) {
+  for (const quality of [0.92, 0.85, 0.75, 0.65, 0.55]) {
     const blob = await new Promise<Blob | null>((done) =>
       canvas.toBlob(done, "image/webp", quality),
     );

@@ -33,6 +33,7 @@ export function ClassCard({
     >
       <PhotoSlot
         slot={`class-${item.slug}`}
+        sizes="(min-width: 1024px) 45vw, (min-width: 640px) 70vw, 140vw"
         src={item.image}
         alt={item.image ? item.name : ""}
         hint={

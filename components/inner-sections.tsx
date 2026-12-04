@@ -31,6 +31,7 @@ export function AboutMosaic() {
         <div className="grid gap-4 sm:gap-6 md:grid-cols-[2fr_1fr]">
           <PhotoSlot
             slot="about-main"
+            sizes="(min-width: 768px) 90vw, 140vw"
             src={null}
             alt=""
             hint={big}
@@ -38,6 +39,7 @@ export function AboutMosaic() {
           />
           <PhotoSlot
             slot="about-side-1"
+            sizes="(min-width: 768px) 45vw, 140vw"
             src={null}
             alt=""
             hint={small1}
@@ -45,6 +47,7 @@ export function AboutMosaic() {
           />
           <PhotoSlot
             slot="about-side-2"
+            sizes="(min-width: 768px) 45vw, 140vw"
             src={null}
             alt=""
             hint={small2}
@@ -279,6 +282,7 @@ export function TeamSection() {
         <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-16">
           <PhotoSlot
             slot={`team-${instructors[0]?.slug}`}
+            sizes="(min-width: 768px) 70vw, 180vw"
             src={instructors[0]?.image ?? null}
             alt={instructors[0]?.name ?? ""}
             hint={t.photoHint}
