@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { HeroDrift } from "@/components/HeroDrift";
+import { Splash } from "@/components/Splash";
 import { ScrollLine } from "@/components/ScrollLine";
 import { CountUp } from "@/components/CountUp";
 import { LinkButton } from "@/components/Button";
@@ -65,11 +67,13 @@ export default function Home() {
 
   return (
     <>
+      <Splash />
+      <HeroDrift />
       {/* Hero: full width on purpose (an exception to the page max width), the nav floats on top */}
       <div className="p-3 sm:p-5">
         <section className={`hero-intro relative flex h-[calc(100dvh-1.5rem)] min-h-[30rem] flex-col overflow-hidden rounded-panel sm:h-[calc(100dvh-2.5rem)] ${heroPhoto ? "bg-ink sm:bg-stone" : "bg-stone"}`}>
           {/* On phones the photo fills the top two thirds only: more of the room shows, and the words sit on plain navy. */}
-          <div className={`absolute inset-0 overflow-hidden ${heroPhoto ? "max-sm:bottom-[34%]" : ""}`}>
+          <div data-drift="photo" className={`absolute inset-0 overflow-hidden ${heroPhoto ? "max-sm:bottom-[34%]" : ""}`}>
           <PhotoSlot
             slot="home-hero"
             src={home.heroImage.src}
@@ -92,10 +96,11 @@ export default function Home() {
           )}
           </div>
           <div
+            data-drift="words"
             // Along the bottom, over the floor, out to the edges of the card and in line with the menu above.
             className="relative z-10 flex w-full flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-gutter sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
           >
-            <Reveal now>
+            <div>
               <HeroTitle text={home.hero.title} light={heroPhoto} />
               <p
                 className={`intro-rise intro-d2 mt-2 max-w-xl text-pretty text-lg sm:mt-3 sm:text-xl ${heroPhoto ? "text-page/90" : "text-muted"}`}
@@ -127,9 +132,9 @@ export default function Home() {
                   ))}
                 </ul>
               )}
-            </Reveal>
+            </div>
 
-            <Reveal now className="intro-rise intro-d4 hidden shrink-0 lg:block">
+            <div className="intro-rise intro-d4 hidden shrink-0 lg:block">
               <div
                 className={`w-72 rounded-panel border px-6 py-5 backdrop-blur-md ${heroPhoto ? "border-page/20 bg-ink/35 text-page" : "border-ink/15"}`}
               >
@@ -154,7 +159,7 @@ export default function Home() {
                   ))}
                 </ol>
               </div>
-            </Reveal>
+            </div>
           </div>
         </section>
       </div>

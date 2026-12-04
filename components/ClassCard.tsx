@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { PhotoSlot } from "@/components/PhotoSlot";
+import { savedPhoto } from "@/content/photos";
 import { site } from "@/content/site";
 import { bookClassHref } from "@/content/booking";
 import type { Class } from "@/content/classes";
@@ -12,9 +13,9 @@ const peso = new Intl.NumberFormat("en-PH", {
 });
 
 // In the swipeable row, each card is about a third of the width.
-const row = "w-[85%] shrink-0 snap-start sm:w-[calc((100%-3rem)/3)]";
+const row = "w-[82%] shrink-0 snap-start sm:w-[calc((100%-3rem)/3)]";
 
-// Class card. It turns dark on hover or keyboard focus.
+// Class card: the photo is the card, with the facts laid over it. On hover or keyboard focus the photo draws closer.
 export function ClassCard({
   item,
   grid = false,
@@ -27,13 +28,13 @@ export function ClassCard({
     item.durationMinutes !== null ? `${item.durationMinutes} min` : null,
     item.focus,
   ].filter(Boolean);
+  // Light words need a photo behind them. Without one the card stays pale and the words stay dark.
+  const photo = Boolean(savedPhoto(`class-${item.slug}`) ?? item.image);
   return (
-    <li
-      className={`group relative rounded-panel p-2 transition-colors duration-[var(--duration-fast)] hover:bg-ink hover:text-page focus-within:bg-ink focus-within:text-page motion-reduce:transition-none ${grid ? "" : row}`}
-    >
+    <li className={`group relative isolate aspect-[4/5] overflow-hidden rounded-panel bg-sand ${grid ? "" : row}`}>
       <PhotoSlot
         slot={`class-${item.slug}`}
-        sizes="(min-width: 1024px) 45vw, (min-width: 640px) 70vw, 140vw"
+        sizes="(min-width: 640px) 55vw, 150vw"
         src={item.image}
         alt={item.image ? item.name : ""}
         hint={
@@ -41,28 +42,32 @@ export function ClassCard({
             ? `A ${item.name} session on the reformer.`
             : `People on their mats in the ${item.name} class.`
         }
-        className="aspect-[4/3] w-full"
+        className="absolute inset-0 transition-[scale] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.05] group-focus-within:scale-[1.05] motion-reduce:transition-none [&[role=img]]:items-start [&[role=img]]:pt-20"
       />
-      <div className="px-2 pb-2 pt-4">
-        {meta.length > 0 && (
-          <p className="flex flex-wrap gap-x-4 text-sm text-muted group-hover:text-page/80 group-focus-within:text-page/80">
-            {meta.map((m) => (
-              <span key={m}>{m}</span>
-            ))}
-          </p>
-        )}
-        <h3 className="mt-3 text-xl font-medium">{item.name}</h3>
-        {item.summary && (
-          <p className="mt-2 text-base text-muted group-hover:text-page/80 group-focus-within:text-page/80">
-            {item.summary}
-          </p>
-        )}
-        {item.pricePhp !== null && (
-          <p className="mt-3 text-base font-medium">
-            {peso.format(item.pricePhp)}
-          </p>
-        )}
-        <BookLink name={item.name} />
+      {photo && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.25)_0%,rgb(27_42_53/0)_22%,rgb(27_42_53/0)_45%,rgb(27_42_53/0.88)_100%)]"
+        />
+      )}
+      <div className={`absolute inset-0 flex flex-col justify-between p-5 sm:p-6 ${photo ? "text-page" : "text-ink"}`}>
+        <p className="flex flex-wrap gap-2 text-sm">
+          {meta.map((m) => (
+            <span key={m} className={`rounded-full border px-3 py-1 backdrop-blur-md ${photo ? "border-page/30 bg-ink/25" : "border-ink/15 bg-page/60"}`}>
+              {m}
+            </span>
+          ))}
+        </p>
+        <div>
+          <h3 className="font-serif text-3xl leading-tight sm:text-4xl">{item.name}</h3>
+          {item.summary && (
+            <p className={`mt-2 line-clamp-2 text-base ${photo ? "text-page/85" : "text-muted"}`}>{item.summary}</p>
+          )}
+          <div className={`mt-4 flex items-center justify-between gap-3 border-t pt-4 ${photo ? "border-page/25" : "border-ink/15"}`}>
+            <p className="text-lg">{item.pricePhp !== null ? peso.format(item.pricePhp) : ""}</p>
+            <BookLink name={item.name} light={photo} />
+          </div>
+        </div>
       </div>
     </li>
   );
@@ -71,8 +76,8 @@ export function ClassCard({
 // Shown while the real class list is missing, so the layout is visible without inventing classes.
 export function ClassCardPlaceholder({ grid = false }: { grid?: boolean }) {
   return (
-    <li className={`rounded-panel p-2 ${grid ? "" : row}`}>
-      <PhotoSlot src={null} alt="" className="aspect-[4/3] w-full" />
+    <li className={`rounded-panel ${grid ? "" : row}`}>
+      <PhotoSlot src={null} alt="" className="aspect-[4/5] w-full" />
       <div className="px-2 pb-2 pt-4">
         <p className="text-sm text-muted">Level and length to come</p>
         <h3 className="mt-3 text-xl font-medium text-muted">Class to come</h3>
@@ -82,10 +87,9 @@ export function ClassCardPlaceholder({ grid = false }: { grid?: boolean }) {
 }
 
 // "Book" link on a class card: the outside booking link if there is one, otherwise our own Book page (or Contact when that is off).
-function BookLink({ name }: { name: string }) {
+function BookLink({ name, light }: { name: string; light: boolean }) {
   // The link stretches over the whole card, so the whole card is clickable.
-  const cls =
-    "mt-5 inline-flex min-h-11 items-center gap-1.5 text-base font-medium underline-offset-4 after:absolute after:inset-0 after:content-[''] hover:underline";
+  const cls = `inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-base transition-[gap] duration-200 after:absolute after:inset-0 after:content-[''] group-hover:gap-3 motion-reduce:transition-none ${light ? "bg-page text-ink" : "bg-ink text-page"}`;
   if (site.bookingUrl) {
     return (
       <a
@@ -96,14 +100,14 @@ function BookLink({ name }: { name: string }) {
         className={cls}
       >
         Book
-        <ArrowUpRight aria-hidden="true" size={14} />
+        <ArrowUpRight aria-hidden="true" size={16} />
       </a>
     );
   }
   return (
     <Link href={bookClassHref(name)} aria-label={`Book ${name}`} className={cls}>
       Book
-      <ArrowUpRight aria-hidden="true" size={14} />
+      <ArrowUpRight aria-hidden="true" size={16} />
     </Link>
   );
 }

@@ -15,20 +15,20 @@ export function ThisWeekSection() {
   return (
     <section className="bg-page pb-24 sm:pb-32">
       <Reveal className={wrap}>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] lg:gap-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Kicker>This week</Kicker>
             <h2 className={`mt-4 ${h2}`}>{home.week.title}</h2>
-            <p className="mt-4 max-w-sm text-muted">{home.week.text}</p>
-            <Link
-              href="/class"
-              className="mt-4 inline-flex min-h-11 items-center text-base underline underline-offset-4"
-            >
-              See the full schedule
-            </Link>
+            <p className="mt-3 max-w-sm text-muted">{home.week.text}</p>
           </div>
-          <NextClasses />
+          <Link
+            href="/class"
+            className="inline-flex min-h-11 items-center text-base underline underline-offset-4"
+          >
+            See the full schedule
+          </Link>
         </div>
+        <NextClasses />
       </Reveal>
     </section>
   );

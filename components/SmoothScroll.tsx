@@ -24,7 +24,7 @@ export function SmoothScroll() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const instance = new Lenis({
       autoRaf: true,
-      lerp: 0.1, // how quickly the page catches up with the wheel: lower is silkier, higher is snappier
+      lerp: 0.085, // how quickly the page catches up with the wheel: lower is silkier, higher is snappier
       anchors: true,
       allowNestedScroll: true, // boxes that scroll by themselves (a row of days, a list) keep working
     });

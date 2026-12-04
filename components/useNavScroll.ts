@@ -14,7 +14,7 @@ const DOWN = 24; // how far down before it hides
 const UP = 8; // how far up before it returns
 
 export function useNavScroll(pathname: string) {
-  const [state, setState] = useState({ atTop: true, away: false, overPhoto: false });
+  const [state, setState] = useState({ atTop: true, away: false, overPhoto: pathname === "/" });
 
   useEffect(() => {
     let last = window.scrollY;

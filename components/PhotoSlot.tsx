@@ -37,7 +37,7 @@ export function PhotoSlot({
   if (src) {
     return (
       <div
-        className={`${positioned ? "" : "relative"} overflow-hidden rounded-panel bg-stone ${className}`}
+        className={`settle-box ${positioned ? "" : "relative"} overflow-hidden rounded-panel bg-stone ${className}`}
       >
         <Image
           src={src}
@@ -46,7 +46,7 @@ export function PhotoSlot({
           priority={priority}
           sizes={sizes}
           quality={90}
-          className="object-cover"
+          className="settle object-cover"
           style={position ? { objectPosition: position } : undefined}
         />
       </div>

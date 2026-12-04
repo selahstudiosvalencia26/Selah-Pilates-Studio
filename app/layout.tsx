@@ -10,6 +10,8 @@ import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
 import { ScrollIndicator } from "@/components/ScrollIndicator";
 import { IntroLock } from "@/components/IntroLock";
+// Runs before the first paint: no opening on other pages, or twice in one visit. Must match INTRO_SEEN in IntroLock.tsx.
+const skipIntro = `try{if(location.pathname!=="/"||sessionStorage.getItem("selah-intro"))document.documentElement.dataset.intro="done"}catch(e){}`;
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { MobileBookBar } from "@/components/MobileBookBar";
 
@@ -88,8 +90,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable} ${script.variable}`}>
+    // The script below may mark the page before React takes over, so React is told to expect that on this one tag.
+    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${serif.variable} ${script.variable}`}>
       <body className="flex min-h-dvh flex-col antialiased">
+        <script dangerouslySetInnerHTML={{ __html: skipIntro }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:p-3">
           Skip to content
         </a>

@@ -161,7 +161,7 @@ export function ClassesSection({
         {grid ? (
           <div className={header ? "mt-12" : ""}>
             {none && (
-              <ul className="-mx-2 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {cards}
               </ul>
             )}
@@ -171,7 +171,7 @@ export function ClassesSection({
               return (
                 <div key={g.key} className="mt-14 first:mt-0">
                   <Kicker>{g.title}</Kicker>
-                  <ul className="-mx-2 mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((c) => (
                       <ClassCard key={c.slug} item={c} grid />
                     ))}
