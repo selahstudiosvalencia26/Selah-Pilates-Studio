@@ -26,7 +26,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 export function AboutMosaic() {
   const [big, small1, small2] = inner.about.photoHints;
   return (
-    <section className="bg-page pb-24 sm:pb-32">
+    <section className="bg-page pb-14 sm:pb-20">
       <Reveal className={wrap}>
         <div className="grid gap-4 sm:gap-6 md:grid-cols-[2fr_1fr]">
           <PhotoSlot
@@ -53,6 +53,25 @@ export function AboutMosaic() {
             hint={small2}
             className="aspect-[4/3] w-full"
           />
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+// The studio in the owner's own words, under the photos. Blank lines start a new paragraph.
+export function StorySection() {
+  const a = inner.about;
+  return (
+    <section className="bg-page pb-24 sm:pb-32">
+      <Reveal className={wrap}>
+        <div className="grid gap-6 border-t border-line pt-10 sm:pt-14 lg:grid-cols-[1fr_2fr] lg:gap-16">
+          <Kicker>{a.storyKicker}</Kicker>
+          <div className="grid max-w-3xl gap-5 text-xl leading-relaxed sm:text-2xl sm:leading-relaxed">
+            {a.story.split(/\n\s*\n/).map((part) => (
+              <p key={part}>{part}</p>
+            ))}
+          </div>
         </div>
       </Reveal>
     </section>

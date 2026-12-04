@@ -141,10 +141,11 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
   about: [
     {
       title: "Top of the page",
-      note: "The heading and the paragraph at the top.",
+      note: "The heading, a short line under it, and the longer story under the photos.",
       fields: [
         { path: ["header", "title"], label: "Heading", type: "text" },
-        { path: ["header", "text"], label: "Paragraph", type: "long" },
+        { path: ["header", "intro"], label: "Short line under the heading", type: "text", hint: "One short sentence. Left empty, a ready line is shown." },
+        { path: ["header", "text"], label: "About the studio", type: "long", hint: "The longer words. Shown under the photos." },
       ],
       photos: ["about-main", "about-side-1", "about-side-2"],
     },

@@ -375,7 +375,7 @@ button:disabled,
       transform-origin: left;
       animation: rule-draw linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 18%;
+      animation-range: entry 0% cover 8%;
     }
   }
 }
@@ -383,3 +383,6 @@ button:disabled,
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* The map has its own type by default; use the site's. */
+div.leaflet-container, div.leaflet-container .leaflet-control-attribution, div.leaflet-container a { font-family: var(--font-sans); }

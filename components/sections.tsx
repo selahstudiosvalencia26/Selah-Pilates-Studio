@@ -195,8 +195,8 @@ export function BenefitsSection() {
   return (
     <section className="bg-page pb-24 sm:pb-32">
       <Reveal className={wrap}>
-        {/* One calm panel: the photo on one side, the reasons as a plain list on the other. */}
-        <div className="grid gap-3 rounded-panel bg-sand p-3 lg:grid-cols-2">
+        {/* The photo on one side, the reasons as a plain list on the other. */}
+        <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
           <PhotoSlot
             slot="home-benefits"
             sizes="(min-width: 1024px) 70vw, 180vw"
@@ -205,7 +205,7 @@ export function BenefitsSection() {
             hint={home.benefits.photoHint}
             className="aspect-[4/3] w-full lg:aspect-auto lg:min-h-[36rem]"
           />
-          <div className="px-3 pb-1 pt-6 sm:px-8 sm:py-8 lg:px-10 lg:py-8">
+          <div className="lg:py-4">
             <Kicker>{home.benefits.kicker}</Kicker>
             <h2 className={`mt-4 ${h2}`}>{home.benefits.title}</h2>
             <p className="mt-3 max-w-md text-muted">{home.benefits.text}</p>
@@ -217,7 +217,7 @@ export function BenefitsSection() {
                     {/* The rule above each reason draws in with the scroll, and turns navy under the pointer. */}
                     <span aria-hidden="true" className="rule-draw absolute inset-x-0 top-0 h-px bg-ink/15" />
                     <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-ink transition-[scale] duration-700 ease-[var(--ease-out)] group-hover:scale-x-100 motion-reduce:transition-none" />
-                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-page transition-[background-color,color] duration-500 group-hover:bg-ink group-hover:text-page motion-reduce:transition-none">
+                    <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-sand transition-[background-color,color] duration-500 group-hover:bg-ink group-hover:text-page motion-reduce:transition-none">
                       <Icon aria-hidden="true" size={20} />
                     </span>
                     <div className="transition-[translate] duration-500 ease-[var(--ease-out)] group-hover:translate-x-1 motion-reduce:transition-none">

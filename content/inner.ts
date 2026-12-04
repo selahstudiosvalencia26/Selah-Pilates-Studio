@@ -9,7 +9,12 @@ export const inner = {
   about: {
     kicker: "About",
     title: about.header.title,
-    text: about.header.text,
+    // A short line under the heading. Until one is saved in the dashboard, this one is shown.
+    intro:
+      (about.header as { intro?: string }).intro?.trim() ||
+      "Mindful, guided pilates in Valencia City, Bukidnon.",
+    storyKicker: "The studio",
+    story: about.header.text,
     photoNote: "Photos of the studio are coming soon.",
     photoHints: [
       "A wide shot of the whole studio, with the mats and reformers set up in natural light.",

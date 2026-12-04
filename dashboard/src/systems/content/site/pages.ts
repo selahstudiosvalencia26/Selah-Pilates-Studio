@@ -66,7 +66,9 @@ export const homeSchema = z.strictObject({
 export const aboutSchema = z.strictObject({
   header: z.strictObject({
     title: line("heading", 60),
-    text: para("text", 500),
+    // The short line under the heading. Left empty (or saved before it existed), the website shows its own.
+    intro: z.string().trim().max(200, "The short line is too long.").optional(),
+    text: para("story", 1200),
   }),
   method: z.strictObject({
     title: line("heading", 60),
