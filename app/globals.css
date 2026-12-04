@@ -357,3 +357,13 @@ button:disabled,
 .on-dark :focus-visible {
   outline-color: var(--color-page);
 }
+
+/* The sky drawings on the next classes cards draw themselves again under the pointer. */
+@keyframes sky-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.sky path { stroke-dasharray: 1 1; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a:hover > .sky path { animation: sky-draw 1.4s var(--ease-out) both; }
+}
