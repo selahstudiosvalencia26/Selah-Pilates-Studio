@@ -3,26 +3,18 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-// Both are counted from when the page started loading, and must match the opening in globals.css.
-const CURTAIN_UP = 1300; // scrolling is held until the curtain is on its way up
-const ALL_DONE = 2000; // the last words have risen
-export const INTRO_SEEN = "selah-intro";
+// Must match the home page opening in globals.css (the last words finish at about 3.5s, the pen stroke a little after).
+const INTRO_MS = 3700;
 
-// Looks after the opening on the home page: holds scrolling while the curtain is down, and any click, key press, scroll or touch
-// skips it. It plays once per visit: if the visitor starts on another page, or leaves home, it is used up. (A small script in the
-// layout reads the same note before the first paint, so a reload does not replay it.)
+// Locks scrolling for as long as the home page opening plays. Scrolling and touching do nothing then; a click, tap or key press skips it.
+// The intro plays once: if the visitor starts on another page, or leaves home, it is used up.
 export function IntroLock() {
   const pathname = usePathname();
   const firstPath = useRef(pathname);
 
   useEffect(() => {
     const root = document.documentElement;
-    try {
-      sessionStorage.setItem(INTRO_SEEN, "1");
-    } catch {
-      /* private windows may refuse: the opening just plays again next time */
-    }
-    if (root.dataset.intro === "done" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (firstPath.current !== "/") {
       root.dataset.intro = "done";
       return;
@@ -31,26 +23,22 @@ export function IntroLock() {
     root.classList.add("intro-lock");
     window.scrollTo(0, 0);
 
-    const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
-    const unlock = () => root.classList.remove("intro-lock");
-    const quit = () => {
-      window.clearTimeout(lift);
-      window.clearTimeout(finish);
-      events.forEach((name) => window.removeEventListener(name, end));
-    };
+    const events = ["click", "keydown"] as const;
     const end = () => {
       root.dataset.intro = "done";
-      unlock();
-      quit();
+      root.classList.remove("intro-lock");
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, end));
     };
-    const since = performance.now();
-    const lift = window.setTimeout(unlock, Math.max(0, CURTAIN_UP - since));
-    const finish = window.setTimeout(end, Math.max(0, ALL_DONE - since));
-    events.forEach((name) => window.addEventListener(name, end, { passive: true }));
+    const timer = window.setTimeout(end, INTRO_MS);
+    events.forEach((name) =>
+      window.addEventListener(name, end, { passive: true }),
+    );
 
     return () => {
-      quit();
-      unlock();
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, end));
+      root.classList.remove("intro-lock");
     };
   }, []);
 

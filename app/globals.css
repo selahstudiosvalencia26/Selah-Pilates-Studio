@@ -88,56 +88,30 @@
   }
 }
 
-/* Home page opening, about 1.9s in all:
-   1. the name writes itself on a navy curtain (0.1s to 0.85s),
-   2. the curtain lifts (0.95s) while the photo settles behind it,
-   3. the menu and the words rise one after another.
-   Only transforms, see-through and one small clip move, so it stays smooth on modest phones. Any click, key press or scroll skips
-   it. It is Splash.tsx plus IntroLock.tsx: keep the times there in step. */
-.splash {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
-  background: var(--color-ink);
-  color: var(--color-page);
-  animation: splash-lift 0.65s cubic-bezier(0.76, 0, 0.24, 1) 0.95s forwards;
-}
-.splash-name {
-  padding-inline: 0.4em;
-  font-size: clamp(3.5rem, 11vw, 7rem);
-  line-height: 1.5;
-  animation: splash-write 0.75s cubic-bezier(0.45, 0, 0.3, 1) 0.1s both;
-}
-.splash-sub {
-  font-size: 0.75rem;
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-  animation: intro-rise 0.45s var(--ease-out) 0.45s both;
-}
-/* The room around the clip keeps the long tails of the handwriting from being cut off. */
-@keyframes splash-write {
-  from {
-    clip-path: inset(-40% 100% -40% -10%);
+/* Home page opening, slow and calm, about 3.5s in all:
+   1. a small square rests at the centre (to 0.35s),
+   2. it opens to fill the card (to 2.6s) while the photo slowly settles back,
+   3. the menu drops in, then the words rise one after another, and last the pen stroke under the slogan is drawn.
+   Scrolling is held until it has finished. A click or key press skips it. Keep INTRO_MS in IntroLock.tsx in sync. */
+@keyframes hero-intro {
+  0% {
+    opacity: 0;
+    clip-path: inset(calc(50% - 32px) calc(50% - 32px) round 16px);
+    animation-timing-function: ease-out;
   }
-  to {
-    clip-path: inset(-40% -10% -40% -10%);
+  10% {
+    opacity: 1;
+    clip-path: inset(calc(50% - 32px) calc(50% - 32px) round 16px);
+    animation-timing-function: cubic-bezier(0.83, 0, 0.17, 1);
   }
-}
-@keyframes splash-lift {
-  to {
-    transform: translateY(-101%);
-    visibility: hidden;
+  100% {
+    opacity: 1;
+    clip-path: inset(0 round var(--radius-panel));
   }
 }
 @keyframes hero-photo {
   from {
-    transform: scale(1.1);
+    transform: scale(1.16);
   }
   to {
     transform: none;
@@ -146,7 +120,7 @@
 @keyframes intro-rise {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(26px);
   }
   to {
     opacity: 1;
@@ -156,47 +130,46 @@
 @keyframes intro-drop {
   from {
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(-14px);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
+.hero-intro {
+  animation: hero-intro 2.6s backwards;
+}
 .hero-photo {
-  animation: hero-photo 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.9s backwards;
+  animation: hero-photo 3.2s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
 }
 .intro-rise {
-  animation: intro-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: intro-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .intro-nav {
-  animation: intro-drop 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.1s backwards;
+  animation: intro-drop 1s cubic-bezier(0.16, 1, 0.3, 1) 1.9s backwards;
 }
 .intro-d1 {
-  animation-delay: 1.08s;
+  animation-delay: 2.05s;
 }
 .intro-d2 {
-  animation-delay: 1.17s;
+  animation-delay: 2.3s;
 }
 .intro-d3 {
-  animation-delay: 1.26s;
+  animation-delay: 2.45s;
 }
 .intro-d4 {
-  animation-delay: 1.34s;
+  animation-delay: 2.6s;
 }
-/* The opening plays once per visit. After that (a reload, or going About, then Home) it is skipped. */
-html[data-intro="done"] .splash {
-  display: none;
-}
+/* The intro plays once per visit. After that (for example going About, then Home) it is skipped. */
+html[data-intro="done"] .hero-intro,
 html[data-intro="done"] .hero-photo,
 html[data-intro="done"] .intro-rise,
 html[data-intro="done"] .intro-nav {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .splash {
-    display: none;
-  }
+  .hero-intro,
   .hero-photo,
   .intro-rise,
   .intro-nav {
@@ -229,10 +202,16 @@ html[data-intro="done"] .intro-nav {
   }
 }
 
-/* No scrolling while the intro plays. */
+/* No scrolling while the opening plays. If the script that lifts this never runs, the page frees itself a moment after the opening ends. */
 html.intro-lock,
 html.intro-lock body {
   overflow: hidden;
+  animation: intro-unlock 0.01s 5s forwards;
+}
+@keyframes intro-unlock {
+  to {
+    overflow: visible;
+  }
 }
 
 /* OpenStreetMap, restyled to match the site: soft blue tiles, round controls, a dark pin. */
@@ -386,3 +365,19 @@ button:disabled,
 
 /* The map has its own type by default; use the site's. */
 div.leaflet-container, div.leaflet-container .leaflet-control-attribution, div.leaflet-container a { font-family: var(--font-sans); }
+
+/* The pen stroke under the slogan draws itself once the words have risen. */
+@keyframes hero-stroke {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.hero-stroke path {
+  stroke-dasharray: 1 1;
+  animation: hero-stroke 1.2s var(--ease-out) 3.1s backwards;
+}
+html[data-intro="done"] .hero-stroke path {
+  animation-delay: 0.2s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-stroke path { animation: none; }
+}

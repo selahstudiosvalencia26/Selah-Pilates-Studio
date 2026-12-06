@@ -8,7 +8,6 @@ import type { Instructor } from "@/content/instructors";
 // One slow, soft movement shared by every part of the card.
 const ease =
   "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
-const rise = `translate-y-3 opacity-0 ${ease} group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`;
 
 const arrow =
   "inline-flex size-11 items-center justify-center rounded-full border border-ink/30 text-lg transition-[transform,background-color,opacity] duration-[var(--duration-fast)] active:scale-95 disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100";
@@ -49,8 +48,8 @@ export function InstructorStack({
           {first}
         </span>
 
-        {/* Hover, keyboard focus or a tap on a phone all do the same quiet thing: the cards behind open a little, the photo comes
-            closer, and the words rise into place one after the other. */}
+        {/* Hover, keyboard focus or a tap on a phone all do the same quiet thing: the cards behind open a little and the photo comes
+            closer. */}
         <div
           tabIndex={0}
           className="group relative mx-auto aspect-[7/8] h-[clamp(15rem,calc(100dvh-27rem),28rem)] max-w-full rounded-panel focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-ink"
@@ -83,30 +82,11 @@ export function InstructorStack({
               />
             )}
             <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/0 to-transparent" />
-            {/* A deeper shade fades in under the words so they read easily. */}
-            <div
-              aria-hidden="true"
-              className={`absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/45 to-transparent opacity-0 ${ease} group-hover:opacity-100 group-focus-within:opacity-100`}
-            />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-left text-page">
+            <div className="absolute inset-x-0 bottom-0 p-5 text-left text-page sm:p-6">
               <h3 className="font-serif text-2xl">{current.name}</h3>
               {current.role && (
                 <p className="mt-1 text-base text-page/85">{current.role}</p>
               )}
-              {/* Folded to no height until asked for; always read by screen readers. */}
-              <div
-                className={`grid grid-rows-[0fr] ${ease} group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr]`}
-              >
-                <div className="overflow-hidden">
-                  {current.bio && (
-                    <p
-                      className={`pt-3 text-base leading-relaxed text-page/90 ${rise} delay-75`}
-                    >
-                      {current.bio}
-                    </p>
-                  )}
-                </div>
-              </div>
             </div>
             {!current.image && (
               <span className="absolute left-5 top-5 max-w-[16rem] text-sm leading-relaxed text-muted">
@@ -133,6 +113,16 @@ export function InstructorStack({
         {current.name}
         {current.role ? `, ${current.role}` : ""}
       </p>
+
+      {/* The longer words sit under the photo, so they never cover the face and are easy to read on a phone. */}
+      {current.bio && (
+        <p
+          key={current.slug}
+          className="mx-auto mt-10 max-w-2xl text-pretty text-center text-lg leading-relaxed text-muted transition-[opacity,translate] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none sm:text-xl sm:leading-relaxed"
+        >
+          {current.bio}
+        </p>
+      )}
 
       {many && (
         <div className="mt-8 flex justify-center gap-2">
