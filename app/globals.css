@@ -365,19 +365,3 @@ button:disabled,
 
 /* The map has its own type by default; use the site's. */
 div.leaflet-container, div.leaflet-container .leaflet-control-attribution, div.leaflet-container a { font-family: var(--font-sans); }
-
-/* The pen stroke under the slogan draws itself once the words have risen. */
-@keyframes hero-stroke {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
-.hero-stroke path {
-  stroke-dasharray: 1 1;
-  animation: hero-stroke 1.2s var(--ease-out) 3.1s backwards;
-}
-html[data-intro="done"] .hero-stroke path {
-  animation-delay: 0.2s;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-stroke path { animation: none; }
-}

@@ -11,12 +11,8 @@ export function HeroTitle({ text, light }: { text: string; light: boolean }) {
       {/* The left padding indents the handwriting and leaves room for the long tails of its capitals. */}
       <span className="block pl-[0.9em]">
         {/* A hair of outline makes the thin handwriting hold up over a busy photo. */}
-        <span className={`relative inline-block text-balance pb-[0.2em] font-script text-[clamp(2.25rem,10.5vw,3.25rem)] leading-[1.45] [-webkit-text-stroke:0.5px_currentColor] sm:text-[clamp(2rem,min(4.1vw,8vh),4.75rem)] ${light ? "text-sand" : ""}`}>
+        <span className={`inline-block text-balance pb-[0.2em] font-script text-[clamp(2.25rem,10.5vw,3.25rem)] leading-[1.45] [-webkit-text-stroke:0.5px_currentColor] sm:text-[clamp(2rem,min(4.1vw,8vh),4.75rem)] ${light ? "text-sand" : ""}`}>
           {tail}
-          {/* One quick pen stroke under the handwriting, drawn after the words have risen. */}
-          <svg aria-hidden="true" viewBox="0 0 200 12" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" className="hero-stroke absolute inset-x-[4%] bottom-0 h-[0.28em] w-[92%] opacity-70">
-            <path d="M2 8C40 2 92 11 134 6S190 4 198 7" pathLength={1} vectorEffect="non-scaling-stroke" />
-          </svg>
         </span>
       </span>
     </h1>
