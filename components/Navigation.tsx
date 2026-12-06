@@ -62,13 +62,14 @@ export function Navigation() {
             href="/"
             onClick={() => setOpen(false)}
             aria-label={site.name}
-            className="inline-flex min-h-11 flex-col justify-center whitespace-nowrap leading-none lg:justify-self-start"
+            className="group inline-flex min-h-11 flex-col items-center justify-center whitespace-nowrap pb-1 pt-2.5 leading-none lg:justify-self-start"
           >
-            <span className={`pl-2 font-script leading-[1.15] transition-[font-size] ${glideTime} ${small ? "text-2xl" : "text-2xl lg:text-[1.9rem]"}`}>
+            {/* A hair of outline gives the thin handwriting the same weight as on the slogan. */}
+            <span className={`font-script leading-[1.05] [-webkit-text-stroke:0.45px_currentColor] transition-[font-size] ${glideTime} ${small ? "text-[1.7rem]" : "text-[1.7rem] lg:text-[1.9rem]"}`}>
               {site.name.split(" ")[0]}
             </span>
             {/* The second line folds away in the small bar. */}
-            <span className={`overflow-hidden pl-2 font-sans text-[0.65rem] uppercase tracking-[0.28em] transition-[max-height,margin,opacity] ${glideTime} ${small ? "max-h-0 opacity-0" : "max-h-5 opacity-80"}`}>
+            <span className={`overflow-hidden pl-[0.4em] font-sans text-[0.6rem] font-medium uppercase tracking-[0.4em] transition-[max-height,margin,opacity] ${glideTime} ${small ? "max-h-0 opacity-0" : "mt-0.5 max-h-5 opacity-85"}`}>
               {site.name.split(" ").slice(1).join(" ")}
             </span>
           </Link>
