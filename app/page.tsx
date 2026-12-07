@@ -71,7 +71,7 @@ export default function Home() {
       <div className="p-3 sm:p-5">
         <section className={`hero-intro relative flex h-[calc(100dvh-1.5rem)] min-h-[30rem] flex-col overflow-hidden rounded-panel sm:h-[calc(100dvh-2.5rem)] ${heroPhoto ? "bg-ink sm:bg-stone" : "bg-stone"}`}>
           {/* On phones the photo fills the top two thirds only: more of the room shows, and the words sit on plain navy. */}
-          <div data-drift="photo" className={`absolute inset-0 overflow-hidden ${heroPhoto ? "max-sm:bottom-[34%]" : ""}`}>
+          <div className={`absolute inset-0 overflow-hidden ${heroPhoto ? "max-sm:bottom-[34%]" : ""}`}>
           <PhotoSlot
             slot="home-hero"
             src={home.heroImage.src}
