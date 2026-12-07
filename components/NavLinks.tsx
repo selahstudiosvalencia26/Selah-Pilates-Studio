@@ -39,7 +39,7 @@ export function NavLinks({ light = false }: { light?: boolean }) {
   };
 
   const pill =
-    "pointer-events-none absolute left-0 top-0 h-full rounded-full transition-[transform,width,opacity] duration-500 ease-[var(--ease-out)] motion-reduce:transition-none";
+    "pointer-events-none absolute left-0 top-0 h-full rounded-full transition-[transform,width,opacity,background-color] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
 
   return (
     <ul
@@ -77,7 +77,7 @@ export function NavLinks({ light = false }: { light?: boolean }) {
             <Link
               href={p.href}
               aria-current={isCurrent ? "page" : undefined}
-              className={`relative z-10 inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ${
+              className={`relative z-10 inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-700 ${
                 isCurrent
                   ? `${light ? "text-page" : "text-ink"} ${active ? "" : light ? "bg-page/20" : "bg-sand"}`
                   : light

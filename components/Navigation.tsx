@@ -27,7 +27,8 @@ export function Navigation() {
   const clear = atTop && overPhoto && !open;
   const small = !atTop && !open;
   const hidden = away && !open;
-  const glideTime = "duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none";
+  // One slow, soft movement for every part of the bar, so the shape, colours and logo arrive together.
+  const glideTime = "duration-[1100ms] ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
 
   useEffect(() => {
     if (!open) return;
@@ -53,7 +54,7 @@ export function Navigation() {
     <>
       <header
         // Reached with the keyboard while hidden, it comes back into view.
-        className={`fixed inset-x-0 top-5 z-50 flex flex-col items-center px-gutter transition-[translate] focus-within:translate-y-0 max-sm:px-6 sm:top-9 ${glideTime} ${hidden ? "-translate-y-[calc(100%+3rem)]" : small ? "-translate-y-2 sm:-translate-y-6" : ""} ${intro ? "intro-nav" : ""}`}
+        className={`fixed inset-x-0 top-5 z-50 flex flex-col items-center px-gutter transition-[translate,opacity] focus-within:translate-y-0 focus-within:opacity-100 max-sm:px-6 sm:top-9 ${glideTime} ${hidden ? "-translate-y-[calc(100%+3rem)] opacity-0" : small ? "sm:-translate-y-3" : ""} ${intro ? "intro-nav" : ""}`}
       >
         <div
           className={`flex w-full items-center justify-between gap-3 rounded-full py-1.5 pl-5 pr-1.5 transition-[max-width,padding,background-color,box-shadow,color,backdrop-filter] sm:pl-7 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6 ${glideTime} ${small ? "lg:max-w-[58rem] lg:py-1.5 lg:pl-7 lg:pr-2" : clear ? "sm:px-5 lg:max-w-full lg:px-5 lg:py-2" : "lg:max-w-[85rem] lg:py-2 lg:pl-8 lg:pr-2"} ${clear ? "bg-page/0 text-page shadow-[0_8px_30px_rgb(27_42_53/0),0_0_0_1px_rgb(188_211_226/0)]" : small ? "bg-page/80 text-ink shadow-[0_14px_40px_rgb(27_42_53/0.16),0_0_0_1px_var(--color-line)] backdrop-blur-xl" : "bg-page text-ink shadow-[0_10px_34px_rgb(27_42_53/0.12),0_0_0_1px_var(--color-line)]"}`}
@@ -62,10 +63,10 @@ export function Navigation() {
             href="/"
             onClick={() => setOpen(false)}
             aria-label={site.name}
-            className="group inline-flex min-h-11 flex-col items-center justify-center whitespace-nowrap pb-1 pt-2.5 leading-none lg:justify-self-start"
+            className={`inline-flex min-h-11 flex-col items-center justify-center whitespace-nowrap leading-none transition-[padding] lg:justify-self-start ${glideTime} ${small ? "pb-0.5 pt-1.5" : "pb-1 pt-2.5"}`}
           >
             {/* A hair of outline gives the thin handwriting the same weight as on the slogan. */}
-            <span className={`font-script leading-[1.05] [-webkit-text-stroke:0.45px_currentColor] transition-[font-size] ${glideTime} ${small ? "text-[1.7rem]" : "text-[1.7rem] lg:text-[1.9rem]"}`}>
+            <span className={`font-script leading-[1.05] [-webkit-text-stroke:0.45px_currentColor] text-[1.7rem] transition-[scale] lg:text-[1.9rem] ${glideTime} ${small ? "lg:scale-[0.92]" : ""}`}>
               {site.name.split(" ")[0]}
             </span>
             {/* The second line folds away in the small bar. */}
@@ -82,7 +83,7 @@ export function Navigation() {
             <LinkButton
               href={book}
               variant={clear ? "light" : "dark"}
-              className="min-h-11 px-6 text-base"
+              className="min-h-11 px-6 text-base transition-[transform,opacity,background-color,color]! duration-700!"
             >
               Book a session
             </LinkButton>
