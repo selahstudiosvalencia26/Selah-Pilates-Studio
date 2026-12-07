@@ -82,7 +82,8 @@ export default function Home() {
             // Full screen. On an upright phone the wide photo is cropped at the sides, so it is drawn far wider than the screen.
             sizes="(orientation: portrait) 180vh, 100vw"
             // With no photo yet, the note sits at the top, clear of the words along the bottom.
-            className="hero-photo absolute inset-0 !rounded-none [&[role=img]]:items-start [&[role=img]]:pt-32"
+            // On phones it stops just short of the shade, so no bright hairline shows where the two end.
+            className="hero-photo absolute inset-0 max-sm:bottom-0.5 !rounded-none [&[role=img]]:items-start [&[role=img]]:pt-32"
           />
           {heroPhoto && (
             <div
