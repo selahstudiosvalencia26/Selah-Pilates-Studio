@@ -19,6 +19,8 @@ export type Section = {
   note: string;
   fields: Field[];
   photos?: string[];
+  /** Also show one photo place for each saved class (the class cards on the Home page). */
+  classPhotos?: boolean;
 };
 
 export const LAYOUTS: Record<PageKind, Section[]> = {
@@ -66,13 +68,14 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
     },
     {
       title: "Classes",
-      note: "The heading above the row of classes. The classes, their prices and their photos are in Bookings, on the Classes tab.",
+      note: "The heading above the row of classes, and the photo on each class card. The classes and their prices are in Bookings, on the Classes tab.",
       fields: [
         { path: ["classes", "title"], label: "Heading", type: "text" },
         { path: ["classes", "text"], label: "Line under it", type: "text" },
         { path: ["classes", "intro"], label: "Intro", type: "text" },
         { path: ["classes", "cta"], label: "Button words", type: "text" },
       ],
+      classPhotos: true,
     },
     {
       title: "Next classes",

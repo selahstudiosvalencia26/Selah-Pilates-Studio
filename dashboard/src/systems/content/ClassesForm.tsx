@@ -13,16 +13,13 @@ import {
   type ClassList,
 } from "./site/classList";
 import Collapse from "./Collapse";
-import type { Photos } from "./photoRules";
-import PhotoRows from "./PhotosForm";
 import { Remove } from "./Remove";
 import { useUndo } from "./Undo";
 import { useSavePart } from "./SaveGroup";
-import { classSlot } from "./site/slots";
 import { btn, field, hintCls, labelCls, link } from "./ui";
 
 // The class list: every class and private session, in the order the website shows them. A row shows the name and the facts at a
-// glance; Edit opens the rest (note, level, focus, length, price and the photo). Add a class or a private session at the bottom.
+// glance; Edit opens the rest (note, level, focus, length and price). Class photos are on the Website page, Home, Classes. Add a class or a private session at the bottom.
 // Everything stays in this screen until Save. The Home class row, the Class page, the footer and the contact form all read this list.
 type Row = Omit<ClassItem, "durationMinutes" | "pricePhp"> & {
   durationMinutes: string;
@@ -71,11 +68,9 @@ const GROUPS: { kind: ClassKind; title: string; add: string }[] = [
 
 export default function ClassesForm({
   initial,
-  photos,
   times,
 }: {
   initial: ClassList;
-  photos: Photos;
   /** Where each saved class shows its weekly times, when the screen has a booking system to ask. */
   times?: (facts: { name: string; session: boolean; minutes: number | null; price: number | null }) => React.ReactNode;
 }) {
@@ -261,18 +256,6 @@ export default function ClassesForm({
                         <Select id={`${id}-focus`} label="Focus" value={r.focus} onChange={(v) => edit(r.slug, { focus: v })} options={choices(FOCUSES, r.focus, "None")} />
                       </div>
                     </div>
-                  )}
-
-                  {saved ? (
-                    <PhotoRows
-                      places={[classSlot(r)]}
-                      saved={photos}
-                      group={`class-list-${r.slug}`}
-                    />
-                  ) : (
-                    <p className="text-sm text-text-soft">
-                      Save the class first, then you can add its photo.
-                    </p>
                   )}
 
                   <div className="flex justify-end border-t border-border pt-3">

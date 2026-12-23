@@ -7,6 +7,7 @@ import { LAYOUTS, type Field, type Section } from "./site/layouts";
 import { PAGES, type PageKind } from "./site/pages";
 import PhotoRows from "./PhotosForm";
 import type { Photos } from "./photoRules";
+import type { Slot } from "./site/slots";
 import { Remove } from "./Remove";
 import { useUndo } from "./Undo";
 import { btn, field, hintCls, labelCls } from "./ui";
@@ -51,10 +52,13 @@ export default function PageForm({
   kind,
   initial,
   saved,
+  classPlaces = [],
 }: {
   kind: PageKind;
   initial: unknown;
   saved: Photos;
+  /** The photo place of each saved class, for the part that shows them. */
+  classPlaces?: Slot[];
 }) {
   const [value, setValue] = useState<Json>(initial);
   const [badPath, setBadPath] = useState("");
@@ -98,6 +102,7 @@ export default function PageForm({
           error={badPath}
           edit={edit}
           saved={saved}
+          classPlaces={classPlaces}
         />
       ))}
     </div>
@@ -111,8 +116,10 @@ function SectionView({
   error,
   edit,
   saved,
+  classPlaces,
 }: {
   saved: Photos;
+  classPlaces: Slot[];
   kind: PageKind;
   section: Section;
   value: Json;
@@ -146,6 +153,13 @@ function SectionView({
             ids={section.photos}
             saved={saved}
             group={`${kind}-${section.title}`}
+          />
+        )}
+        {section.classPhotos && classPlaces.length > 0 && (
+          <PhotoRows
+            places={classPlaces}
+            saved={saved}
+            group={`${kind}-${section.title}-classes`}
           />
         )}
       </div>

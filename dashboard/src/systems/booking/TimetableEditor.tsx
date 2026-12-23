@@ -25,6 +25,8 @@ export default function TimetableEditor({ initial, classes = [] }: { initial: Cl
   const [problem, setProblem] = useState("");
   const [undo, setUndo] = useState<{ text: string; before: ClassEntry[] } | null>(null);
   const [pending, start] = useTransition();
+  const [dragId, setDragId] = useState<string | null>(null); // the time being dragged
+  const [overDay, setOverDay] = useState<string | null>(null); // the day it is over
 
   const save = (next: ClassEntry[], done?: () => void) => {
     const parsed = settingsSchema.shape.timetable.safeParse([...next].sort(byWeek));
@@ -86,13 +88,29 @@ export default function TimetableEditor({ initial, classes = [] }: { initial: Cl
     );
   };
 
+  // Drop a time on another day: the same time moves there, and it saves like any other change.
+  const drop = (day: (typeof ORDER)[number]) => {
+    const old = rows.find((r) => r.id === dragId);
+    setDragId(null);
+    setOverDay(null);
+    if (!old || old.weekday === day) return;
+    if (rows.some((r) => r.weekday === day && r.time === old.time && r.title === old.title)) return setProblem(`${DAY_NAMES[day]} already has ${old.title} at ${clockWords(old.time)}.`);
+    const before = rows;
+    save(
+      rows.map((r) => (r.id === old.id ? { ...r, weekday: day } : r)),
+      () => setUndo({ text: `Moved ${old.title} to ${DAY_NAMES[day]}, ${clockWords(old.time)}.`, before }),
+    );
+  };
+
+  const moving = rows.find((r) => r.id === dragId);
+
   const names = classes.map((c) => c.name);
   if (draft?.title && !names.includes(draft.title)) names.unshift(draft.title);
 
   return (
     <div role="group" aria-label="Weekly schedule" className="grid gap-5">
       <p className="text-sm text-text-soft">
-        Your week. Press <span className="font-medium text-text">Add</span> on a day. Press a time to change it. It saves by itself.
+        Your week. Press <span className="font-medium text-text">Add</span> on a day. Drag a time to another day, or press it to change it. It saves by itself.
         {classes.length > 0 && (
           <>
             {" "}
@@ -130,22 +148,75 @@ export default function TimetableEditor({ initial, classes = [] }: { initial: Cl
       <ul className="grid gap-3 @2xl:grid-cols-7 @2xl:gap-2">
         {ORDER.map((d) => {
           const day = rows.filter((r) => r.weekday === d);
+          // Where a dragged time would land on this day, shown as a dashed spot. If the same class is already there, it says so.
+          const showSpot = Boolean(moving) && overDay === d && moving!.weekday !== d;
+          const clash = showSpot && day.some((r) => r.time === moving!.time && r.title === moving!.title);
+          const spotAt = showSpot ? (day.findIndex((r) => r.time > moving!.time) + 1 || day.length + 1) - 1 : -1;
+          const spot = showSpot ? (
+            <div
+              key="spot"
+              aria-hidden="true"
+              className={`pointer-events-none grid min-w-0 rounded-lg border border-dashed p-3 text-sm transition-[opacity,scale] duration-150 starting:scale-95 starting:opacity-0 motion-reduce:transition-none @2xl:p-2 ${clash ? "border-danger text-danger" : "border-accent text-accent-ink"}`}
+            >
+              <span className="font-medium">{clockWords(moving!.time)}</span>
+              <span className="truncate">{clash ? "Already here" : "Drop here"}</span>
+            </div>
+          ) : null;
+          const card = (r: ClassEntry) => (
+            <button
+              key={r.id}
+              type="button"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", r.id);
+                // A clean lifted copy of the card follows the pointer, instead of the browser's pale, offset ghost.
+                const el = e.currentTarget;
+                const box = el.getBoundingClientRect();
+                const pad = 16; // room around the card, so its shadow is not cut off by the edge of the picture
+                const wrap = document.createElement("div");
+                wrap.style.cssText = `position:fixed;top:-1000px;left:-1000px;padding:${pad}px;background:transparent;pointer-events:none;`;
+                const ghost = el.cloneNode(true) as HTMLElement;
+                ghost.style.cssText = `width:${box.width}px;rotate:2deg;opacity:1;border-radius:8px;box-shadow:0 8px 20px color-mix(in srgb, currentColor 16%, transparent);background:var(--color-card);`;
+                wrap.appendChild(ghost);
+                document.body.appendChild(wrap);
+                e.dataTransfer.setDragImage(wrap, e.clientX - box.left + pad, e.clientY - box.top + pad);
+                window.setTimeout(() => wrap.remove(), 0);
+                setDragId(r.id);
+              }}
+              onDragEnd={() => (setDragId(null), setOverDay(null))}
+              aria-label={`Change ${r.title}, ${DAY_NAMES[r.weekday]} ${clockWords(r.time)}`}
+              onClick={() => open({ id: r.id, weekday: r.weekday, time: r.time, title: r.title, spots: String(r.capacity) })}
+              className={`grid min-w-0 cursor-grab rounded-lg border p-3 text-left transition-[background-color,opacity,border-color] hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing motion-reduce:transition-none @2xl:p-2 ${dragId === r.id ? "border-dashed border-border opacity-40" : draft?.id === r.id ? "border-accent" : "border-border bg-card"}`}
+            >
+              <span className="text-sm font-medium">{clockWords(r.time)}</span>
+              <span className="truncate text-sm">{r.title}</span>
+              <span className="text-xs text-text-soft">{r.capacity === 1 ? "1 slot" : `${r.capacity} slots`}</span>
+            </button>
+          );
+          const items = day.map(card);
+          if (spot) items.splice(spotAt, 0, spot);
+          const live = overDay === d && Boolean(dragId) && !clash;
           return (
-            <li key={d} className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-border p-3 @2xl:flex-col @2xl:flex-nowrap @2xl:items-stretch @2xl:p-2">
+            <li
+              key={d}
+              onDragOver={(e) => {
+                if (!dragId) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = clash ? "none" : "move";
+                setOverDay(d);
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOverDay((now) => (now === d ? null : now));
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                drop(d);
+              }}
+              className={`flex min-w-0 flex-wrap items-center gap-2 rounded-xl border p-3 transition-[border-color,background-color,box-shadow] duration-150 motion-reduce:transition-none @2xl:flex-col @2xl:flex-nowrap @2xl:items-stretch @2xl:p-2 ${live ? "border-accent bg-hover ring-2 ring-accent/20" : "border-border"} ${dragId && !live ? "bg-card/40" : ""}`}
+            >
               <h3 className="w-full text-sm font-medium @xl:w-24 @2xl:w-full @2xl:truncate @2xl:px-1">{DAY_NAMES[d]}</h3>
-              {day.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  aria-label={`Change ${r.title}, ${DAY_NAMES[d]} ${clockWords(r.time)}`}
-                  onClick={() => open({ id: r.id, weekday: r.weekday, time: r.time, title: r.title, spots: String(r.capacity) })}
-                  className={`grid min-w-0 rounded-lg border p-3 text-left @2xl:p-2 transition-colors hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent ${draft?.id === r.id ? "border-accent" : "border-border bg-card"}`}
-                >
-                  <span className="text-sm font-medium">{clockWords(r.time)}</span>
-                  <span className="truncate text-sm">{r.title}</span>
-                  <span className="text-xs text-text-soft">{r.capacity === 1 ? "1 slot" : `${r.capacity} slots`}</span>
-                </button>
-              ))}
+              {items}
               <button type="button" className={`${btn} ml-auto justify-center @2xl:ml-0 @2xl:mt-auto`} aria-label={`Add a class on ${DAY_NAMES[d]}`} onClick={() => open({ id: null, weekday: d, time: "09:00", title: "", spots: "12" })}>
                 Add
               </button>

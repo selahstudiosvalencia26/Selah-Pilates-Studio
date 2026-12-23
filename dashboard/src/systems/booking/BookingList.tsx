@@ -162,11 +162,11 @@ export default function BookingList({ bookings, zone, now, removedId, heading, r
             </div>
             <ul className="divide-y divide-border">
               {rows.map((b) => (
-                <li key={b.id} className={`flex items-center ${ticked.has(b.id) ? "bg-selected" : ""}`}>
+                <li key={b.id} className={`flex items-center transition-colors duration-150 ${ticked.has(b.id) ? "bg-selected" : "hover:bg-hover"}`}>
                   <label className={TICK}>
                     <input type="checkbox" className="h-4 w-4 accent-accent" aria-label={`Tick ${b.customerName}, ${bookingRef(b.id)}`} checked={ticked.has(b.id)} onChange={(e) => tick(b.id, e.target.checked)} />
                   </label>
-                  <Link href={`/booking/${b.id}`} className={`grid min-w-0 flex-1 gap-1 py-4 pr-4 text-sm transition-colors duration-150 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent lg:items-center ${COLUMNS} lg:py-3`}>
+                  <Link href={`/booking/${b.id}`} className={`grid min-w-0 flex-1 gap-1 py-4 pr-4 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent lg:items-center ${COLUMNS} lg:py-3`}>
                     <span className="font-mono text-xs text-text-soft">{bookingRef(b.id)}</span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium">{b.customerName}</span>

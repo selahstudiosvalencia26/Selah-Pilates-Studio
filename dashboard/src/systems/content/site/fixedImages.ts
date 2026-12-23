@@ -4,5 +4,5 @@
 // List a file here only when its image truly should not change: a logo, an icon, or a photo that comes from the data of a list.
 export const FIXED_IMAGES: readonly { file: string; why: string }[] = [
   { file: "components/InstructorStack.tsx", why: "Each instructor's photo comes from the instructor data, not from a fixed place on the page." },
-  { file: "components/OnlineBooking.tsx", why: "The payment QR comes from Bookings, Settings, How customers pay." },
+  { file: "components/booking/PayStep.tsx", why: "The payment QR comes from Bookings, Settings, How customers pay." },
 ];

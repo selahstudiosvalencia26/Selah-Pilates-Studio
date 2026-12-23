@@ -26,7 +26,7 @@ async function shrink(file: File): Promise<string> {
   throw new Error("too big");
 }
 
-export default function PayProof({ id, code }: { id: string; code: string }) {
+export default function PayProof({ id, code, onSent }: { id: string; code: string; onSent?: () => void }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [problem, setProblem] = useState("");
 
@@ -42,6 +42,7 @@ export default function PayProof({ id, code }: { id: string; code: string }) {
       const j = await r.json();
       if (!j.ok) throw new Error(j.message);
       setState("sent");
+      onSent?.();
     } catch (e) {
       setState("idle");
       setProblem(e instanceof Error && e.message.endsWith(".") ? e.message : "Could not send it. Please try again, or message us the screenshot.");
