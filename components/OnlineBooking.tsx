@@ -164,6 +164,11 @@ export function OnlineBooking({ picked, messenger }: { picked: string; messenger
     if (!chosen) return;
     setBusy(true);
     setProblem("");
+    // Optimistic: the next step opens at once, and the slots are taken off the list, while the studio answers. If it says no,
+    // everything goes back and the reason is shown on the form.
+    const before = slots;
+    setSent({ slot: chosen, spots, pay: ask > 0 ? { amount: ask, payBy: null, accounts: [] } : null, pending: true });
+    setSlots((now) => now && now.map((s) => (s.key === chosen.key ? { ...s, spotsLeft: Math.max(0, s.spotsLeft - spots) } : s)));
     try {
       const r = await fetch(`${bookingApi}/api/booking/request`, {
         method: "POST",
@@ -177,10 +182,14 @@ export function OnlineBooking({ picked, messenger }: { picked: string; messenger
         setAgreed(false);
         load();
       } else {
+        setSent(null);
+        setSlots(before);
         setProblem(j.message);
         load();
       }
     } catch {
+      setSent(null);
+      setSlots(before);
       setProblem("We could not send it. Check your connection and try again.");
     }
     setBusy(false);
@@ -209,7 +218,7 @@ export function OnlineBooking({ picked, messenger }: { picked: string; messenger
       </div>
       <div key={where}>
         {sent ? (
-          <PayStep sent={sent} price={sent.slot.price ? sent.slot.price * sent.spots : null} ask={sent.pay ? sent.pay.amount : 0} messenger={messenger} onAnother={again} onPaid={() => setPaid(true)} />
+          <PayStep sent={sent} price={sent.slot.price ? sent.slot.price * sent.spots : null} ask={sent.pay ? sent.pay.amount : 0} messenger={messenger} onAnother={again} onPaid={() => setPaid(true)} onUnpaid={() => setPaid(false)} />
         ) : step === "details" && chosen ? (
           <DetailsStep
             slot={chosen}

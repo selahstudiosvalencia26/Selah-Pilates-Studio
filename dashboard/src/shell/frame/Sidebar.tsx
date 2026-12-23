@@ -7,7 +7,7 @@ import Icon from "@/kit/Icon";
 import type { MenuItem } from "@/shell/menu";
 import BrandMark from "./BrandMark";
 import Avatar from "./Avatar";
-import { PendingReporter } from "./NavPending";
+import { PendingReporter, useNavTarget } from "./NavPending";
 import SignOutRow from "./SignOutRow";
 import { ThemeRow } from "./ThemeToggle";
 
@@ -34,7 +34,9 @@ export default function Sidebar({
   person: { name: string; role: string; avatarUrl?: string | null };
   items: MenuItem[];
 }) {
-  const path = usePathname();
+  // The place being opened counts as the current one at once, so the highlight moves on the press (NavPending.tsx).
+  const real = usePathname();
+  const path = useNavTarget() ?? real;
   const [collapsed, setCollapsed] = useState(false);
 
   // Remember the choice on this device. Nothing breaks if the browser will not let us.
@@ -86,7 +88,7 @@ export default function Sidebar({
           <span aria-hidden className={`flex-1 ${words(collapsed)}`}>
             {item.title}
           </span>
-          <PendingReporter />
+          <PendingReporter href={item.href} />
         </Link>
       </li>
     );
@@ -164,7 +166,7 @@ export default function Sidebar({
             </p>
             <p className="truncate text-xs text-sidebar-muted">{person.role}</p>
           </div>
-          <PendingReporter />
+          <PendingReporter href="/preview/account" />
         </Link>
       </div>
     </aside>

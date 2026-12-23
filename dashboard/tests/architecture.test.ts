@@ -140,8 +140,10 @@ describe("files stay small", () => {
 });
 
 describe("loading", () => {
-  it("the shell has a loading state for every page, and the toolbox has the placeholder", () => {
-    expect(existsSync(join(SRC, "app", "(shell)", "loading.tsx"))).toBe(true);
+  // Pages do not swap to a skeleton while loading: the page you were on stays (dimmed, with a thin line) until the next is ready
+  // (src/shell/frame/NavPending.tsx). The toolbox still has the placeholder for the places that ask for one.
+  it("the shell shows no skeleton between pages, and the toolbox keeps the placeholder", () => {
+    expect(existsSync(join(SRC, "app", "(shell)", "loading.tsx"))).toBe(false);
     expect(existsSync(join(SRC, "kit", "Skeleton.tsx"))).toBe(true);
   });
 });

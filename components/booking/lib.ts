@@ -18,7 +18,8 @@ export type Pay = {
   id?: string; // for attaching the receipt
   code?: string;
 };
-export type Sent = { slot: Slot; spots: number; pay: Pay | null; ref?: string };
+// `pending` is a booking shown before the studio has answered. It is replaced by the real answer, or taken back if the studio says no.
+export type Sent = { slot: Slot; spots: number; pay: Pay | null; ref?: string; pending?: boolean };
 
 export const WEEKS = 3; // this week and the next two, each Monday to Sunday
 export const ZONE = "Asia/Manila";

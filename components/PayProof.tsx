@@ -26,25 +26,30 @@ async function shrink(file: File): Promise<string> {
   throw new Error("too big");
 }
 
-export default function PayProof({ id, code, onSent }: { id: string; code: string; onSent?: () => void }) {
+export default function PayProof({ id, code, onSent, onFail }: { id: string; code: string; onSent?: () => void; onFail?: () => void }) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [problem, setProblem] = useState("");
+  const [uploading, setUploading] = useState(false);
 
   const send = async (file: File | undefined) => {
     if (!file) return;
     setProblem("");
     if (!file.type.startsWith("image/")) return setProblem("Choose a picture: a JPG or PNG screenshot.");
     if (file.size > MAX_MB * 1024 * 1024) return setProblem(`That picture is over ${MAX_MB} MB. Take a screenshot of the receipt instead.`);
-    setState("sending");
+    // Shown as sent at once; the picture goes up behind it. If it does not arrive, the form comes back with the reason.
+    setState("sent");
+    setUploading(true);
+    onSent?.();
     try {
       const image = await shrink(file);
       const r = await fetch(`${bookingApi}/api/booking/proof`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, code, image }), signal: AbortSignal.timeout(WAIT_MS) });
       const j = await r.json();
       if (!j.ok) throw new Error(j.message);
-      setState("sent");
-      onSent?.();
+      setUploading(false);
     } catch (e) {
       setState("idle");
+      setUploading(false);
+      onFail?.();
       setProblem(e instanceof Error && e.message.endsWith(".") ? e.message : "Could not send it. Please try again, or message us the screenshot.");
     }
   };
@@ -52,7 +57,7 @@ export default function PayProof({ id, code, onSent }: { id: string; code: strin
   if (state === "sent")
     return (
       <p role="status" className="mt-6 rounded-3xl bg-page p-6 font-serif text-2xl">
-        Screenshot received. We will confirm your slot soon.
+        {uploading ? "Sending your receipt" : "Screenshot received. We will confirm your slot soon."}
       </p>
     );
 

@@ -6,7 +6,7 @@ import { useRef } from "react";
 import Icon from "@/kit/Icon";
 import type { MenuItem } from "@/shell/menu";
 import Avatar from "./Avatar";
-import { PendingReporter } from "./NavPending";
+import { PendingReporter, useNavTarget } from "./NavPending";
 import SignOutRow from "./SignOutRow";
 import { ThemeRow } from "./ThemeToggle";
 
@@ -23,7 +23,8 @@ export default function MobileMenu({
   items: MenuItem[];
   person: { name: string; role: string; avatarUrl?: string | null };
 }) {
-  const path = usePathname();
+  const real = usePathname();
+  const path = useNavTarget() ?? real;
   const sheet = useRef<HTMLDialogElement>(null);
   const active = (href: string) =>
     href === "/preview"
@@ -50,7 +51,7 @@ export default function MobileMenu({
             className={`h-5 w-5 shrink-0 ${on ? "text-accent-ink" : ""}`}
           />
           {item.title}
-          <PendingReporter />
+          <PendingReporter href={item.href} />
         </Link>
       </li>
     );
@@ -123,7 +124,7 @@ export default function MobileMenu({
                   {person.role}
                 </p>
               </div>
-              <PendingReporter />
+              <PendingReporter href="/preview/account" />
             </Link>
           </div>
         </div>

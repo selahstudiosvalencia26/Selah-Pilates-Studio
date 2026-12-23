@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { slideStyle, useSlide } from "@/kit/useSlide";
 import { activeSection, type MenuChild } from "@/shell/menu";
-import { PendingReporter } from "./NavPending";
+import { PendingReporter, useNavTarget } from "./NavPending";
 import TabMenu from "./TabMenu";
 import { scrollToCentre } from "./tabScroll";
 
@@ -21,7 +21,8 @@ export default function SystemTabs({
   /** Views of one tab, keyed by that tab's address: they open in a small menu under it. */
   views?: Record<string, MenuChild[]>;
 }) {
-  const path = usePathname();
+  const real = usePathname();
+  const path = useNavTarget() ?? real; // the tab you pressed is current at once
   const current = activeSection(sections, path);
   const slide = useSlide<HTMLUListElement>(current ?? "");
   const row = useRef<HTMLElement>(null);
@@ -56,7 +57,7 @@ export default function SystemTabs({
               className={`block py-3.5 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${on ? "font-medium text-text" : "text-text-soft hover:text-text"}`}
             >
               {s.title}
-              <PendingReporter />
+              <PendingReporter href={s.href} />
             </Link>
           );
           return (

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
 import Icon from "@/kit/Icon";
 import { restoreAction } from "./actions";
 import BulkBar from "./BulkBar";
+import type { BulkKind } from "./bulk";
 import { depositLine, sizeLine, whenLine } from "./format";
 import { peso } from "./pricing";
 import type { Booking, Settings } from "./schema";
@@ -38,7 +39,19 @@ const FILTERS = [
   { id: "cancelled", label: "Cancelled" },
 ] as const;
 
-export default function BookingList({ bookings, zone, now, removedId, heading, rule }: { bookings: Booking[]; zone: string; now: string; rule: DepositRule; removedId?: string; heading?: string }) {
+export default function BookingList({ bookings: saved, zone, now, removedId, heading, rule }: { bookings: Booking[]; zone: string; now: string; rule: DepositRule; removedId?: string; heading?: string }) {
+  // A step on ticked bookings shows on the list at once. Only the ones the step fits change; the rest stay as they were.
+  const [bookings, show] = useOptimistic(saved, (now: Booking[], step: { kind: BulkKind; ids: string[] }) =>
+    step.kind === "delete"
+      ? now.filter((b) => !step.ids.includes(b.id))
+      : now.map((b) => {
+          if (!step.ids.includes(b.id)) return b;
+          if (step.kind === "paid" && b.status === "requested") return { ...b, status: "confirmed" as const, deposit: b.deposit === "waiting" ? ("paid" as const) : b.deposit };
+          if (step.kind === "done" && b.status === "confirmed") return { ...b, status: "done" as const };
+          if (step.kind === "cancel" && (b.status === "requested" || b.status === "confirmed")) return { ...b, status: "cancelled" as const };
+          return b;
+        }),
+  );
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -115,7 +128,7 @@ export default function BookingList({ bookings, zone, now, removedId, heading, r
         ))}
       </div>
 
-      <BulkBar picked={picked} onClear={() => setTicked(new Set())} />
+      <BulkBar picked={picked} onClear={() => setTicked(new Set())} onShow={(kind, ids) => show({ kind, ids })} />
 
       {shown.length === 0 ? (
         <div className={`${card} grid justify-items-start gap-3 p-6`}>

@@ -340,9 +340,12 @@ dialog.sheet[open]::backdrop {
     opacity: 0;
   }
 }
-/* The placeholder that covers the old page while a menu link waits for its page (src/shell/frame/NavPending.tsx). It waits a
-   moment, so a quick page never flashes it, then fades in. Opacity only. */
-@keyframes pending-in {
+@keyframes pending-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pending-fade {
   from {
     opacity: 0;
   }
@@ -350,11 +353,19 @@ dialog.sheet[open]::backdrop {
     opacity: 1;
   }
 }
+/* While a page loads (src/shell/frame/NavPending.tsx): the page panel turns white and a small circle turns in the middle. Both wait a
+   moment first, so a quick page never flickers. Opacity and transform only. */
 .pending-cover {
-  animation: pending-in 160ms ease-out 140ms both;
+  animation: pending-fade 140ms ease-out 100ms both;
+}
+.pending-spin {
+  animation: pending-spin 700ms linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   .pending-cover {
+    animation: none;
+  }
+  .pending-spin {
     animation: none;
   }
 }

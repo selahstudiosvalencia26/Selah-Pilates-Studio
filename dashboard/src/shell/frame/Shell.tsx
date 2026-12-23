@@ -1,7 +1,7 @@
 import type { MenuItem } from "@/shell/menu";
 import MobileMenu from "./MobileMenu";
 import BrandMark from "./BrandMark";
-import { NavPendingProvider, NavPendingScope } from "./NavPending";
+import { NavPendingCover, NavPendingProvider, NavPendingScope } from "./NavPending";
 import ScrollLine from "./ScrollLine";
 import Sidebar from "./Sidebar";
 
@@ -51,7 +51,8 @@ export default function Shell({
               >
                 <div className="absolute inset-x-2 bottom-2 top-0 rounded-2xl border border-border shadow-[0_0_0_100vmax_var(--sidebar)] lg:inset-2 lg:ml-0" />
               </div>
-              <div className="mx-2 mb-2 flex flex-1 flex-col bg-background lg:m-2 lg:ml-0">
+              <div className="relative mx-2 mb-2 flex flex-1 flex-col bg-background lg:m-2 lg:ml-0">
+                <NavPendingCover />
                 <main className="w-full flex-1 p-4 sm:p-6 lg:p-10">
                   <NavPendingScope>{children}</NavPendingScope>
                 </main>

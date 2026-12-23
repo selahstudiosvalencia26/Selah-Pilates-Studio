@@ -55,6 +55,7 @@ export function PayStep({
   messenger,
   onAnother,
   onPaid,
+  onUnpaid,
 }: {
   sent: Sent;
   price: number | null;
@@ -62,6 +63,7 @@ export function PayStep({
   messenger: string | null;
   onAnother: () => void;
   onPaid: () => void;
+  onUnpaid: () => void;
 }) {
   const { slot, spots, pay, ref } = sent;
   const [copied, setCopied] = useState("");
@@ -219,6 +221,9 @@ export function PayStep({
             Scan the QR code, or send the amount to the number below.
           </p>
           <ul className="mt-5 grid gap-4">
+            {sent.pending && (
+              <li aria-hidden="true" className="h-44 animate-pulse rounded-3xl bg-page motion-reduce:animate-none" />
+            )}
             {pay.accounts.map((a) => (
               <li
                 key={`${a.label}-${a.number}`}
@@ -273,6 +278,9 @@ export function PayStep({
             </span>
             Send us the receipt
           </h3>
+          {sent.pending && (
+            <div aria-hidden="true" className="mt-6 h-40 animate-pulse rounded-3xl bg-page motion-reduce:animate-none" />
+          )}
           {pay.id && pay.code && (
             <PayProof
               id={pay.id}
@@ -280,6 +288,10 @@ export function PayStep({
               onSent={() => {
                 setPaid(true);
                 onPaid();
+              }}
+              onFail={() => {
+                setPaid(false);
+                onUnpaid();
               }}
             />
           )}

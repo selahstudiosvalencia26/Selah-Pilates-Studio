@@ -13,7 +13,7 @@ import { btn, card, link, primary } from "./ui";
 const WORDS: Record<BulkKind, string> = { paid: "marked paid", done: "marked done", cancel: "cancelled", delete: "deleted", restore: "put back" };
 const many = (n: number) => `${n} ${n === 1 ? "booking" : "bookings"}`;
 
-export default function BulkBar({ picked, onClear }: { picked: Booking[]; onClear: () => void }) {
+export default function BulkBar({ picked, onClear, onShow }: { picked: Booking[]; onClear: () => void; /** Shows the step on the list at once, before the server has answered. It goes back by itself if the step fails. */ onShow: (kind: BulkKind, ids: string[]) => void }) {
   const router = useRouter();
   const [asking, setAsking] = useState<"cancel" | "delete" | null>(null);
   const [note, setNote] = useState<{ text: string; undo: string[]; bad: boolean } | null>(null);
@@ -21,6 +21,7 @@ export default function BulkBar({ picked, onClear }: { picked: Booking[]; onClea
 
   const run = (kind: BulkKind, ids: string[]) =>
     start(async () => {
+      onShow(kind, ids);
       const r = await bulkAction({ kind, ids });
       if (!r.ok) return setNote({ text: r.message, undo: [], bad: true });
       const { done, skipped } = r.data;

@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import Select from "@/kit/Select";
 import AskFirst from "./AskFirst";
 import { cancelAction, confirmAction, depositAction, finishAction, removeAction } from "./actions";
+import { useLive } from "./LiveBooking";
 import { METHODS, METHOD_NAMES, type Booking } from "./schema";
 import { btn, field, hintCls, labelCls, link, primary } from "./ui";
 
@@ -13,8 +14,9 @@ import { btn, field, hintCls, labelCls, link, primary } from "./ui";
 // and anything bigger than a click (deposit, cancel) opens a small panel right here instead of a new page.
 type Panel = null | "deposit" | "cancel";
 
-export default function BookingActions({ booking: b, depositDefault, today }: { booking: Booking; depositDefault: string; today: string }) {
+export default function BookingActions({ booking, depositDefault, today }: { booking: Booking; depositDefault: string; today: string }) {
   const router = useRouter();
+  const { booking: b, change } = useLive(booking); // already shows a step that is still being saved
   const [panel, setPanel] = useState<Panel>(null);
   const [problem, setProblem] = useState("");
   const [pending, start] = useTransition();
@@ -24,9 +26,11 @@ export default function BookingActions({ booking: b, depositDefault, today }: { 
   const [keep, setKeep] = useState(true);
   const [deleting, setDeleting] = useState(false);
 
-  const run = (job: () => Promise<{ ok: boolean; message?: string }>, then?: () => void) =>
+  // `now` is what the booking looks like after the step. It shows at once; if the server says no, it goes back and says why.
+  const run = (job: () => Promise<{ ok: boolean; message?: string }>, then?: () => void, now?: Parameters<typeof change>[0]) =>
     start(async () => {
       setProblem("");
+      if (now) change(now);
       const r = await job();
       if (!r.ok) return setProblem(r.message ?? "That did not go through. Check your connection and try again.");
       setPanel(null);
@@ -42,8 +46,8 @@ export default function BookingActions({ booking: b, depositDefault, today }: { 
     <section aria-label="Steps" className="grid gap-4">
       <div className="flex flex-wrap items-center gap-3">
         {b.status === "requested" && !asking && !b.sessionKey && (
-          <button type="button" className={primary} disabled={pending} onClick={() => run(() => confirmAction(b.id, b.status))}>
-            {pending ? "Working" : "Confirm"}
+          <button type="button" className={primary} disabled={pending} onClick={() => run(() => confirmAction(b.id, b.status), undefined, { status: "confirmed" })}>
+            {pending ? "Saving" : "Confirm"}
           </button>
         )}
         {b.status === "requested" && (
@@ -52,8 +56,8 @@ export default function BookingActions({ booking: b, depositDefault, today }: { 
           </button>
         )}
         {b.status === "confirmed" && (
-          <button type="button" className={primary} disabled={pending} onClick={() => run(() => finishAction(b.id, b.status))}>
-            {pending ? "Working" : "Mark done"}
+          <button type="button" className={primary} disabled={pending} onClick={() => run(() => finishAction(b.id, b.status), undefined, { status: "done" })}>
+            {pending ? "Saving" : "Mark done"}
           </button>
         )}
         {live && !b.sessionKey && (
@@ -81,7 +85,7 @@ export default function BookingActions({ booking: b, depositDefault, today }: { 
       />
 
       {panel === "deposit" && (
-        <form className="grid gap-4 rounded-xl border border-border p-4" onSubmit={(e) => (e.preventDefault(), run(() => depositAction(b.id, b.status, { amount, method, paidOn })))}>
+        <form className="grid gap-4 rounded-xl border border-border p-4" onSubmit={(e) => (e.preventDefault(), run(() => depositAction(b.id, b.status, { amount, method, paidOn }), undefined, { status: "confirmed", deposit: "paid" }))}>
           <p className="text-sm text-text-soft">Check the money arrived first. This confirms the booking and {b.sessionKey ? "keeps the slot" : "locks the date"}.</p>
           <div>
             <label htmlFor="dep-amount" className={labelCls}>
@@ -110,7 +114,7 @@ export default function BookingActions({ booking: b, depositDefault, today }: { 
       )}
 
       {panel === "cancel" && (
-        <form className="grid gap-3 rounded-xl border border-border p-4" onSubmit={(e) => (e.preventDefault(), run(() => cancelAction(b.id, b.status, keep)))}>
+        <form className="grid gap-3 rounded-xl border border-border p-4" onSubmit={(e) => (e.preventDefault(), run(() => cancelAction(b.id, b.status, keep), undefined, { status: "cancelled" }))}>
           <p className="text-sm">{b.sessionKey ? "This frees the slot. The customer is not told automatically." : "This frees the date. The customer is not told automatically."}</p>
           {b.deposit === "paid" && (
             <fieldset className="grid gap-2">

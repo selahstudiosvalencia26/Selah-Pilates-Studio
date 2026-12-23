@@ -8,10 +8,10 @@ import { bookingRef } from "@/systems/booking/ref";
 import { todayInZone } from "@/kit/time";
 import { readProof } from "@/systems/booking/proof";
 import BookingActions from "@/systems/booking/BookingActions";
+import { LiveBooking, LiveStatus } from "@/systems/booking/LiveBooking";
 import { depositLine, paymentMessage, sizeLine, whenLine } from "@/systems/booking/format";
 import PaymentRequest from "@/systems/booking/PaymentRequest";
 import { depositFor, peso } from "@/systems/booking/pricing";
-import StatusTag from "@/systems/booking/StatusTag";
 import { readData } from "@/systems/booking/store";
 import { whenWords } from "@/systems/booking/time";
 
@@ -50,13 +50,14 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
         All bookings
       </Link>
 
+      <LiveBooking booking={b}>
       <section aria-label="Booking" className="card grid gap-4 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="text-2xl font-semibold tracking-[-0.015em]">{b.customerName}</h2>
               <span className="rounded-full bg-surface px-3 py-1">
-                <StatusTag booking={b} />
+                <LiveStatus fallback={b} />
               </span>
             </div>
             <p className="mt-1 text-sm text-text-soft">
@@ -74,6 +75,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           <BookingActions booking={b} depositDefault={pesos} today={todayInZone(zone)} />
         </div>
       </section>
+      </LiveBooking>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section aria-labelledby="pay-h" className={`card grid gap-4 p-5 ${proof && asking ? "!border-accent" : ""}`}>
