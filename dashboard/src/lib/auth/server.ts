@@ -68,3 +68,17 @@ export async function endSession(): Promise<void> {
   const supabase = await client();
   if (supabase) await supabase.auth.signOut({ scope: "local" });
 }
+
+/** Opens the sign-in for a reset code from an email (it works once, and for a short time). Returns who it is, or null. */
+export async function openRecovery(code: string): Promise<{ id: string; email: string } | null> {
+  const supabase = await client();
+  if (!supabase) return null;
+  const { data, error } = await supabase.auth.verifyOtp({ type: "recovery", token_hash: code });
+  const user = data?.user;
+  if (error || !user?.email) return null;
+  if (!(await accessFor(user.email))) {
+    await supabase.auth.signOut({ scope: "local" });
+    return null;
+  }
+  return { id: user.id, email: user.email.toLowerCase() };
+}

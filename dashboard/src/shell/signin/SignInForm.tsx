@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import PasswordField from "@/shell/account/PasswordField";
 import { checkCode, devSignIn, requestCode, signInWithPassword } from "./actions";
+import { requestReset } from "./forgot";
 import { buttonClass } from "@/kit/Button";
 
 // Two steps on one card: the email, then the code that was sent to it. One thing to do at a time.
@@ -14,7 +15,7 @@ const link = "text-sm font-medium text-accent-ink underline underline-offset-4 f
 // `devSkip` only changes what is shown. The server checks again, so a person cannot switch it on from the browser.
 export default function SignInForm({ devSkip = false, passwordOnly = false }: { devSkip?: boolean; passwordOnly?: boolean }) {
   const router = useRouter();
-  const [step, setStep] = useState<"email" | "code" | "password">("password");
+  const [step, setStep] = useState<"email" | "code" | "password" | "forgot">("password");
   const [password, setPassword] = useState("");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -55,6 +56,69 @@ export default function SignInForm({ devSkip = false, passwordOnly = false }: { 
       router.push("/preview");
     });
 
+  const askReset = () =>
+    start(async () => {
+      setProblem(null);
+      setNote(null);
+      const result = await requestReset(email, trap);
+      if (!result.ok) return setProblem(result.message);
+      setNote(result.data);
+    });
+
+  if (step === "forgot") {
+    return (
+      <form
+        className="grid gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          askReset();
+        }}
+        noValidate
+      >
+        <div className="grid gap-1.5">
+          <label htmlFor="email" className="sr-only">
+            Email
+          </label>
+          <input id="email" type="email" placeholder="Email" autoComplete="email" autoFocus required value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={problem ? true : undefined} aria-describedby="forgot-help" className={input} />
+          <p id="forgot-help" className="px-1 text-[13px] text-text-soft">
+            Type your email. We will send you a link to choose a new password.
+          </p>
+        </div>
+        {/* The trap: off the screen, skipped by the keyboard and screen readers, so only a bot meets it. */}
+        <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+          <label>
+            Website
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+          </label>
+        </div>
+        {problem && (
+          <p role="alert" className="text-[13px] text-danger">
+            {problem}
+          </p>
+        )}
+        {note && (
+          <p role="status" className="text-[13px] text-text-soft">
+            {note}
+          </p>
+        )}
+        <button type="submit" disabled={busy || email.trim() === ""} className={main}>
+          {busy ? "Sending..." : "Send me a link"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStep("password");
+            setProblem(null);
+            setNote(null);
+          }}
+          className={`${link} justify-self-center py-2`}
+        >
+          Back to sign in
+        </button>
+      </form>
+    );
+  }
+
   if (step === "password") {
     return (
       <form
@@ -86,6 +150,18 @@ export default function SignInForm({ devSkip = false, passwordOnly = false }: { 
         )}
         <button type="submit" disabled={busy || email.trim() === "" || password === ""} className={main}>
           {busy ? "Signing in..." : "Sign in"}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setStep("forgot");
+            setPassword("");
+            setProblem(null);
+            setNote(null);
+          }}
+          className={`${link} justify-self-center`}
+        >
+          Forgot password?
         </button>
         <div className={passwordOnly ? "hidden" : "flex justify-center"}>
           <button

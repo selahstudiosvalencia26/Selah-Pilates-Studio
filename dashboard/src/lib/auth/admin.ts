@@ -32,3 +32,9 @@ export async function setPasswordFor(id: string, password: string): Promise<void
   const { error } = await admin().updateUserById(id, { password });
   if (error) throw new Error("The password could not be changed.");
 }
+
+/** A one-time reset code for this email, or null when there is no sign-in for it. Never shown to anyone: it goes only into the email. */
+export async function recoveryCode(email: string): Promise<string | null> {
+  const { data, error } = await admin().generateLink({ type: "recovery", email });
+  return error ? null : (data.properties?.hashed_token ?? null);
+}
