@@ -13,13 +13,15 @@ import { authOn } from "@/lib/auth/config";
 import { openRecovery, passwordSignIn } from "@/lib/auth/server";
 import { firstProblem, passwordProblems, PASSWORD_INPUT_MAX } from "@/shell/account/password";
 import { readMembers, writeTeamDoc } from "@/shell/people/teamStore";
+import { reserveSend } from "./resetBudget";
 
 // Forgot password. Two safe steps:
 //  1. `requestReset`: the person types their email. The answer is ALWAYS the same ("if it is on the team, we sent a link"), so
 //     nobody can test which emails have an account. The email is sent only to people on the team, and only to their own inbox.
 //  2. `resetPassword`: the link in that email opens /reset. The code in it works once and for a short time, and only the person
 //     who opens their inbox has it.
-// Counts are kept per email and per address, so nobody can flood an inbox or guess codes.
+// Counts are kept per email and per address, so nobody can flood an inbox or guess codes. On top of that, a budget kept in the
+// database (resetBudget.ts) caps the emails themselves: it holds on a live site with many server copies, where memory counts do not.
 const WINDOW = 60 * 60 * 1000;
 const email = z.string().trim().toLowerCase().email().max(254);
 const asksPerEmail = createLimiter({ max: 3, windowMs: WINDOW });
@@ -43,17 +45,24 @@ function dashboardAddress(): string {
   return process.env.NODE_ENV === "production" ? "" : "http://localhost:3101";
 }
 
+// Why a reset email was not sent goes to the server log (only the reason, never the email or the code), so the owner can find out
+// from Vercel's logs. The person asking is never told, so nobody can learn who is on the team.
 async function sendLink(to: string): Promise<void> {
+  const skip = (why: string) => console.warn("reset email not sent:", why);
   const base = dashboardAddress();
-  if (!base || !mailReady() || !authOn() || !databaseOn()) return;
-  if (!(await accessFor(to))) return;
+  if (!base) return skip("no dashboard address (set DASHBOARD_URL)");
+  if (!mailReady()) return skip("email sending is not set up");
+  if (!authOn() || !databaseOn()) return skip("sign-in or database is not set up");
+  if (!(await accessFor(to))) return skip("not on the team");
+  if (!(await reserveSend(to))) return skip("hourly budget used up"); // resetBudget.ts
   const code = await recoveryCode(to);
-  if (!code) return;
-  await sendMail({
+  if (!code) return skip("no sign-in exists for this email in the database");
+  const sent = await sendMail({
     to,
     subject: "Reset your password",
     text: ["Someone asked to reset the password for this dashboard.", "", "To choose a new password, open this link:", `${base}/reset?c=${encodeURIComponent(code)}`, "", "It works once, for about an hour. If you did not ask for this, ignore this email. Your password stays the same."].join("\n"),
   });
+  if (!sent.ok) skip(`the mail service refused it (${sent.why}); see Settings, Email, last email`);
 }
 
 // `trap` is the hidden field only a bot fills in: it gets the same answer as everyone, and nothing is sent.

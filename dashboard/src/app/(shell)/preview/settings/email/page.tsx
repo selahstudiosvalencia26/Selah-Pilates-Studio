@@ -7,6 +7,8 @@ import SystemEmails from "@/shell/email/SystemEmails";
 import SampleEmails from "@/systems/booking/SampleEmails";
 
 export const dynamic = "force-dynamic";
+// "Send tests" sends six emails per address, one after another, so it needs longer than the default 10 seconds.
+export const maxDuration = 60;
 
 const when = (iso: string) => new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 

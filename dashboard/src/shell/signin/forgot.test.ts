@@ -8,7 +8,8 @@ const changed: string[] = [];
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": from }) }));
 vi.mock("next/server", () => ({ after: (run: () => Promise<void>) => run() }));
-vi.mock("@/kit/database", () => ({ databaseOn: () => true }));
+const store: Record<string, unknown> = {};
+vi.mock("@/kit/database", () => ({ databaseOn: () => true, readDocument: async (n: string) => store[n], writeDocument: async (n: string, v: unknown) => void (store[n] = v) }));
 vi.mock("@/kit/mailer", () => ({ mailReady: () => true, sendMail: async (m: { to: string; text: string }) => (sent.push(m), { ok: true }) }));
 vi.mock("@/lib/auth/config", () => ({ authOn: () => true }));
 vi.mock("@/lib/auth/access", () => ({ accessFor: async (e: string) => (onTeam(e) ? { email: e } : null) }));
@@ -33,6 +34,7 @@ beforeEach(() => {
   from = `10.3.0.${n}`;
   sent.length = 0;
   changed.length = 0;
+  delete store["reset-sent"];
   vi.stubEnv("DASHBOARD_URL", "https://dash.example.com/");
 });
 
@@ -61,10 +63,10 @@ describe("forgot password", () => {
     expect((await requestReset("not an email")).ok).toBe(false);
   });
 
-  it("sends at most 3 links per email per hour, with the same answer after that", async () => {
+  it("sends only one link when it is asked for again and again, with the same answer each time", async () => {
     for (let i = 0; i < 5; i++) expect((await requestReset("owner3@example.com")).ok).toBe(true);
     await later();
-    expect(sent).toHaveLength(3);
+    expect(sent).toHaveLength(1); // the 2-minute gap (resetBudget.ts); the hourly caps are tested there
   });
 });
 

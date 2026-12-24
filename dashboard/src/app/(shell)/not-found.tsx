@@ -4,11 +4,11 @@ import Link from "next/link";
 // way back. Without this the browser's default page shows, whose words are nearly invisible on the dashboard's colours.
 export default function ShellNotFound() {
   return (
-    <div className="grid max-w-md gap-3 py-16">
+    <div className="grid min-h-[calc(100dvh-10rem)] place-content-center justify-items-center gap-3 text-center">
       <h1 className="text-2xl font-semibold tracking-tight">
         That page is not here
       </h1>
-      <p className="text-sm text-text-soft">
+      <p className="max-w-md text-sm text-text-soft">
         The link may be old, or the page may have moved. Pick a page from the
         menu, or go back to Today.
       </p>

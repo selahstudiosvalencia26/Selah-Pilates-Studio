@@ -13,8 +13,13 @@ export default function SampleEmails({ start }: { start: string }) {
   const send = () =>
     run(async () => {
       setLines(null);
-      const r = await sendSamples(to);
-      setLines(r.ok ? { text: r.data.lines, bad: false } : { text: [r.message], bad: true });
+      try {
+        const r = await sendSamples(to);
+        setLines(r.ok ? { text: r.data.lines, bad: false } : { text: [r.message], bad: true });
+      } catch {
+        // The server took too long or stopped: say so here, instead of the whole page failing.
+        setLines({ text: ["The tests could not be sent. Try again in a minute."], bad: true });
+      }
     });
 
   return (
