@@ -2,12 +2,11 @@
 
 import { CaretRight, Check } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useRef, useState, type ReactNode } from "react";
-import { OnlineBooking } from "@/components/OnlineBooking";
+import { useState, type ReactNode } from "react";
 
 // The Class page, made to be short and easy on a phone, and easy for older people: large words, one kind of class shown at a time,
-// the whole row of a class is one big button, and the first-class tips are a short open list. Tapping a class goes up to the Schedule with
-// it already chosen.
+// the whole row of a class is one big button, and the first-class tips are a short open list. Tapping a class opens the Book page with
+// it already chosen. The Schedule lives on its own page (/book), not here.
 
 export type PortalClass = {
   slug: string;
@@ -28,24 +27,15 @@ export function ClassPortal({
   firstItems,
   online,
   bookingElsewhere,
-  messenger,
 }: {
   classes: PortalClass[];
   firstTitle: string;
   firstItems: string[];
   online: boolean; // can this website take bookings itself?
   bookingElsewhere: string; // where Book goes when it cannot
-  messenger: string | null;
 }) {
-  const [picked, setPicked] = useState("");
   const groups = [...new Set(classes.map((c) => c.group))];
   const [group, setGroup] = useState(groups[0] ?? "");
-  const top = useRef<HTMLElement>(null);
-
-  const pick = (name: string) => {
-    setPicked(name);
-    top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  };
 
   const inside = (c: PortalClass) => (
     <>
@@ -72,21 +62,6 @@ export function ClassPortal({
 
   return (
     <div className="grid gap-20 sm:gap-28">
-      {online && (
-        <section
-          ref={top}
-          id="schedule"
-          aria-label="Schedule"
-          className="scroll-mt-28"
-        >
-          <h2 className={heading}>Schedule</h2>
-          <p className="mb-8 text-lg text-muted">
-            Choose a day, then press Book.
-          </p>
-          <OnlineBooking key={picked} picked={picked} messenger={messenger} />
-        </section>
-      )}
-
       <section aria-label="Classes">
         <h2 className={heading}>Classes</h2>
         {groups.length > 1 && (
@@ -117,14 +92,13 @@ export function ClassPortal({
             .map((c) => (
               <li key={c.slug} className="border-b border-line">
                 {online ? (
-                  <button
-                    type="button"
+                  <Link
+                    href={`/book?class=${encodeURIComponent(c.name)}`}
                     className={row}
                     aria-label={`See times for ${c.name}, ${c.meta}`}
-                    onClick={() => pick(c.name)}
                   >
                     {inside(c)}
-                  </button>
+                  </Link>
                 ) : (
                   <Link
                     href={bookingElsewhere}
