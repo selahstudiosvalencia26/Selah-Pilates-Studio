@@ -160,6 +160,8 @@ export const bookingSchema = z.strictObject({
   depositAmount: z.number().int().min(0), // centavos
   depositMethod: z.enum(METHODS).nullable(),
   depositPaidOn: day.nullable(),
+  settledOn: day.nullable().optional(), // the day the rest of the price was paid, after the deposit
+  settledMethod: z.enum(METHODS).nullable().optional(),
   payBy: z.iso.datetime().optional(), // when the deposit is due
   price: z.number().int().min(0).optional(), // centavos, kept from the day it was booked
   packageName: z.string().optional(),

@@ -10,7 +10,7 @@ import { canSave } from "@/kit/session";
 import { tellCustomer, type ForCustomer } from "./notify";
 import { permissionFor, type Action } from "./rules";
 import { METHODS, fieldsSchema, noteSchema, settingsSchema, STATUSES, type Status } from "./schema";
-import { addBooking, bookClass, cancelBooking, confirmBooking, declineBooking, editBooking, finishBooking, recordDeposit, removeBooking, restoreBooking, saveSettings, saveTimetable } from "./service";
+import { addBooking, bookClass, cancelBooking, confirmBooking, declineBooking, editBooking, finishBooking, recordDeposit, removeBooking, restoreBooking, saveSettings, saveTimetable, settleBalance } from "./service";
 
 // What staff can do, as actions the screens call. Each one checks who may do it, checks the input again (the form can be bypassed),
 // then hands over to the service. Nobody is signed in on a live site until sign-in is connected, so on a live site every action refuses.
@@ -84,6 +84,16 @@ export async function depositAction(bookingId: string, expect: Status, input: { 
   if (!method.success) return err("Choose how it was paid.");
   if (!paidOn.success) return err("Enter the date it was received.");
   return told("confirmed", bookingId, await guard(step("recordDeposit", expect), () => recordDeposit(bookingId, expect, { amount, method: method.data, paidOn: paidOn.data })));
+}
+
+// The rest of the price, paid after the deposit. The amount is always what is left, so it cannot be typed wrong.
+export async function settleAction(bookingId: string, expect: Status, input: { method: string; paidOn: string }): Promise<Result<undefined>> {
+  if (!ref.safeParse([bookingId, expect]).success) return bad;
+  const method = z.enum(METHODS).safeParse(input.method);
+  const paidOn = fieldsSchema.shape.date.safeParse(input.paidOn);
+  if (!method.success) return err("Choose how it was paid.");
+  if (!paidOn.success) return err("Enter the date it was received.");
+  return guard(step("settle", expect), () => settleBalance(bookingId, expect, { method: method.data, paidOn: paidOn.data }));
 }
 
 export async function cancelAction(bookingId: string, expect: Status, keepDeposit: boolean): Promise<Result<undefined>> {

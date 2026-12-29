@@ -3,13 +3,14 @@ import { addDays, clockWords, datesBetween, localParts, weekdayOf, zonedToUtc } 
 
 // The booking rules, as plain functions with no saving and no screen, so each one is tested alone (docs/systems/booking/design.md).
 
-export type Action = "confirm" | "decline" | "recordDeposit" | "cancel" | "finish" | "edit";
+export type Action = "confirm" | "decline" | "recordDeposit" | "settle" | "cancel" | "finish" | "edit";
 
 // From which statuses each step is allowed. Anything else is refused ("done" can never go back to "requested").
 export const ALLOWED: Record<Action, readonly Status[]> = {
   confirm: ["requested"],
   decline: ["requested"],
   recordDeposit: ["requested"],
+  settle: ["confirmed", "done"], // the rest of the price, once the deposit is in
   cancel: ["requested", "confirmed"],
   finish: ["confirmed"],
   edit: ["requested", "confirmed"],

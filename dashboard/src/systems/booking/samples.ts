@@ -26,7 +26,7 @@ export async function sendSamples(typed: string): Promise<Result<{ lines: string
 
   const [{ settings }, email] = await Promise.all([readData(), readEmailSettings()]);
   const soon = new Date(Date.now() + 86_400_000).toISOString();
-  const booking = { id: "7e57ab000000", customerName: "Maria (test)", phone: "0900 000 0000", eventType: "Sculpt", guests: 1, startsAt: soon, deposit: "waiting", depositAmount: 35_000, notes: "This is a test." } as Booking;
+  const booking = { id: "7e57ab000000", customerName: "Maria (test)", phone: "0900 000 0000", eventType: "Sculpt", guests: 1, startsAt: soon, deposit: "waiting", depositAmount: 35_000, price: 70_000, notes: "This is a test." } as Booking;
   const link = (process.env.NEXT_PUBLIC_SITE_URL ?? "").trim().replace(/\/$/, "");
   const samples = [
     alertWords("booked", booking, settings.zone, link),

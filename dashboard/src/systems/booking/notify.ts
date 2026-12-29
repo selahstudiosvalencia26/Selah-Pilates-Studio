@@ -61,9 +61,12 @@ export function customerWords(what: ForCustomer, b: Booking, settings: Pick<Sett
         "Then attach your payment screenshot on the booking page, or send it to us in a message.",
       ]
     : [];
+  // When only a deposit is paid online, say how the rest is paid. Nothing is said when the whole price is covered or there is no price.
+  const rest = (b.price ?? 0) - b.depositAmount;
+  const balance = rest > 0 ? ["", `The rest, ${peso(rest)}, is paid at the studio, or you can send it to us in a Facebook or Instagram message.`] : [];
   const lines = {
-    received: [owes ? `We are holding your slot: ${slot}.` : `You are booked: ${slot}.`, ...pay],
-    confirmed: [`Your slot is confirmed: ${slot}.`, "See you in class."],
+    received: [owes ? `We are holding your slot: ${slot}.` : `You are booked: ${slot}.`, ...pay, ...balance],
+    confirmed: [`Your slot is confirmed: ${slot}.`, ...balance, "", "See you in class."],
     cancelled: [`Your booking was cancelled: ${slot}.`, "If this is a surprise, please message us."],
     reminder: [`A reminder: your class is tomorrow, ${slot}.`, "To cancel or reschedule, please message us."],
   }[what];

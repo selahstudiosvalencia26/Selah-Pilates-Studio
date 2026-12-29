@@ -223,6 +223,18 @@ export function recordDeposit(id: string, expect: Status, input: { amount: numbe
   });
 }
 
+// The rest of the price arrived after the deposit. Nothing else changes: the booking only records that it is paid in full.
+export function settleBalance(id: string, expect: Status, input: { method: Method; paidOn: string }, now: Date = new Date()): Promise<void> {
+  return withData((data) => {
+    const b = find(data, id, expect, "settle");
+    const rest = (b.price ?? 0) - b.depositAmount;
+    if (b.deposit !== "paid" || rest <= 0) fail("There is nothing left to pay on this booking.");
+    if (b.settledOn) fail("This booking is already paid in full.");
+    Object.assign(b, { settledOn: input.paidOn, settledMethod: input.method });
+    log(b, `The rest, ${formatMinor(rest, "PHP")}, was paid by ${METHOD_NAMES[input.method]}. Paid in full`, now);
+  });
+}
+
 // A paid deposit is never deleted: it is kept, or marked void. Staff choose.
 export function cancelBooking(id: string, expect: Status, keepDeposit: boolean, now: Date = new Date()): Promise<void> {
   return withData((data) => {

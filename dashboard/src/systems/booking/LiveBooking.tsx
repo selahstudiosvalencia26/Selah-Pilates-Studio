@@ -6,7 +6,7 @@ import StatusTag from "./StatusTag";
 
 // One booking as it is right now on this screen. A step (Confirm, Mark done, Cancel...) changes it at once, before the server has
 // answered, so the buttons and the status already show the next state. If the server refuses, it goes back by itself.
-type Patch = Partial<Pick<Booking, "status" | "deposit">>;
+type Patch = Partial<Pick<Booking, "status" | "deposit" | "settledOn">>;
 type Live = { booking: Booking; change: (patch: Patch) => void };
 
 const Ctx = createContext<Live | null>(null);

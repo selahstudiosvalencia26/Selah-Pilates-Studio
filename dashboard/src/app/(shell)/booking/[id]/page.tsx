@@ -32,7 +32,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const money = [
     ...(b.price === undefined ? [] : [{ label: b.packageName ? `Price (${b.packageName})` : "Price", value: peso(b.price) }]),
     ...(upFront > 0 ? [{ label: b.deposit === "paid" ? "Paid" : "To pay now", value: peso(upFront) }] : []),
-    ...(b.price !== undefined && upFront > 0 && b.price > upFront ? [{ label: "Left to pay", value: peso(b.price - upFront) }] : []),
+    ...(b.price !== undefined && upFront > 0 && b.price > upFront ? [b.settledOn ? { label: "Paid in full", value: peso(b.price) } : { label: "Left to pay", value: peso(b.price - upFront) }] : []),
   ];
   const contact = [
     { label: "Phone", value: b.phone, href: `tel:${b.phone.replace(/[^\d+]/g, "")}` },

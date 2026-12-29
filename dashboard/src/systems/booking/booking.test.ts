@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { can, permissionsOf } from "@/kit/permissions";
 import { busyRanges, canMove, clashOn, dayOverview, findClash, freeWindows, hoursOf, occurrencesOn, permissionFor, spotsLeft, startTimes, statusWords, toSlots, whenProblem } from "./rules";
 import { DEFAULT_SETTINGS, type Fields, type Settings } from "./schema";
-import { addBooking, bookClass, cancelBooking, confirmBooking, declineBooking, editBooking, finishBooking, recordDeposit, removeBooking, restoreBooking, saveSettings } from "./service";
+import { addBooking, bookClass, cancelBooking, confirmBooking, declineBooking, editBooking, finishBooking, recordDeposit, removeBooking, restoreBooking, saveSettings, settleBalance } from "./service";
 import { readData, withData } from "./store";
 import { localParts, zonedToUtc } from "./time";
 
@@ -345,5 +345,40 @@ describe("what is on a day, for staff adding a booking", () => {
     expect(Object.keys(slot).sort()).toEqual(["customerName", "deletedAt", "deposit", "endsAt", "id", "sessionKey", "startsAt", "status"]);
     expect(JSON.stringify(slot)).not.toContain("private note");
     expect(JSON.stringify(slot)).not.toContain("0917");
+  });
+});
+
+describe("paying the rest after the deposit", () => {
+  const priced = async (price: number) => {
+    const id = await held();
+    await withData((data) => void (data.bookings.find((b) => b.id === id)!.price = price));
+    return id;
+  };
+  const rest = { method: "cash" as const, paidOn: "2026-12-05" };
+
+  it("records that the rest was paid, once", async () => {
+    const id = await priced(800_000); // the deposit was 500,000, so 300,000 is left
+    await settleBalance(id, "confirmed", rest, NOW);
+    expect(await one(id)).toMatchObject({ settledOn: "2026-12-05", settledMethod: "cash" });
+    expect((await one(id)).history.at(-1)?.what).toMatch(/rest, .*3,000.* was paid by .*Paid in full/);
+    await expect(settleBalance(id, "confirmed", rest, NOW)).rejects.toThrow(/already paid in full/);
+  });
+  it("works after the class is done too, but not before the deposit", async () => {
+    const id = await priced(800_000);
+    await finishBooking(id, "confirmed", NOW);
+    await settleBalance(id, "done", rest, NOW);
+    expect((await one(id)).settledOn).toBe("2026-12-05");
+    const asking = await asked({ date: "2026-12-06" });
+    await expect(settleBalance(asking, "requested", rest, NOW)).rejects.toThrow(/not possible/);
+  });
+  it("refuses when the deposit covered the whole price", async () => {
+    const id = await priced(500_000);
+    await expect(settleBalance(id, "confirmed", rest, NOW)).rejects.toThrow(/nothing left to pay/);
+  });
+  it("is allowed from confirmed and done only", () => {
+    expect(canMove("confirmed", "settle")).toBe(true);
+    expect(canMove("done", "settle")).toBe(true);
+    expect(canMove("requested", "settle")).toBe(false);
+    expect(canMove("cancelled", "settle")).toBe(false);
   });
 });

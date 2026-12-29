@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import Select from "@/kit/Select";
 import AskFirst from "./AskFirst";
-import { cancelAction, confirmAction, depositAction, finishAction, removeAction } from "./actions";
+import { cancelAction, confirmAction, depositAction, finishAction, removeAction, settleAction } from "./actions";
 import { useLive } from "./LiveBooking";
+import { peso } from "./pricing";
 import { METHODS, METHOD_NAMES, type Booking } from "./schema";
 import { btn, field, hintCls, labelCls, link, primary } from "./ui";
 
 // The steps a person can take on one booking. Only the steps that make sense for its state are shown, each says what it does,
 // and anything bigger than a click (deposit, cancel) opens a small panel right here instead of a new page.
-type Panel = null | "deposit" | "cancel";
+type Panel = null | "deposit" | "settle" | "cancel";
 
 export default function BookingActions({ booking, depositDefault, today }: { booking: Booking; depositDefault: string; today: string }) {
   const router = useRouter();
@@ -41,6 +42,9 @@ export default function BookingActions({ booking, depositDefault, today }: { boo
   const open = (p: Panel) => (setPanel(panel === p ? null : p), setProblem(""));
   const live = b.status === "requested" || b.status === "confirmed";
   const asking = b.status === "requested" && b.deposit === "waiting";
+  // Paid a deposit only, and the rest of the price is still to come: staff can mark it paid in full once it arrives.
+  const rest = b.price !== undefined && b.deposit === "paid" ? b.price - b.depositAmount : 0;
+  const owing = (b.status === "confirmed" || b.status === "done") && rest > 0 && !b.settledOn;
 
   return (
     <section aria-label="Steps" className="grid gap-4">
@@ -58,6 +62,11 @@ export default function BookingActions({ booking, depositDefault, today }: { boo
         {b.status === "confirmed" && (
           <button type="button" className={primary} disabled={pending} onClick={() => run(() => finishAction(b.id, b.status), undefined, { status: "done" })}>
             {pending ? "Saving" : "Mark done"}
+          </button>
+        )}
+        {owing && (
+          <button type="button" className={b.status === "done" ? primary : btn} aria-expanded={panel === "settle"} onClick={() => open("settle")}>
+            Mark fully paid
           </button>
         )}
         {live && !b.sessionKey && (
@@ -109,6 +118,29 @@ export default function BookingActions({ booking, depositDefault, today }: { boo
           </div>
           <button type="submit" className={primary} disabled={pending}>
             {pending ? "Working" : b.sessionKey ? "Confirm payment" : "Confirm payment and lock the date"}
+          </button>
+        </form>
+      )}
+
+      {panel === "settle" && owing && (
+        <form className="grid gap-4 rounded-xl border border-border p-4" onSubmit={(e) => (e.preventDefault(), run(() => settleAction(b.id, b.status, { method, paidOn }), undefined, { settledOn: paidOn }))}>
+          <p className="text-sm text-text-soft">Check the rest, {peso(rest)}, arrived first. This only records that the booking is paid in full.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="rest-method" className={labelCls}>
+                Paid by
+              </label>
+              <Select id="rest-method" label="Paid by" value={method} onChange={setMethod} options={METHODS.map((m) => ({ value: m, label: METHOD_NAMES[m] }))} />
+            </div>
+            <div>
+              <label htmlFor="rest-date" className={labelCls}>
+                Date received
+              </label>
+              <input id="rest-date" type="date" className={field} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+            </div>
+          </div>
+          <button type="submit" className={primary} disabled={pending}>
+            {pending ? "Working" : `Mark ${peso(rest)} as paid`}
           </button>
         </form>
       )}
