@@ -80,6 +80,12 @@ export default function UsagePanel({ domain, state, emails, space }: { domain: D
             {state ? state.words : "Add your renewal date to be reminded."}
           </span>
         </div>
+        {!saved.name.trim() && (
+          <div role="note" className="grid gap-1 rounded-lg border border-warning bg-warning/10 p-3 text-[13px]">
+            <p className="font-semibold text-warning">No domain added yet</p>
+            <p className="text-text-soft">Your site uses a free Vercel address (vercel.app). Customers trust it less and it ranks lower in Google. Buy a domain and add it here.</p>
+          </div>
+        )}
         <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
           <label className="grid gap-1.5 text-[13px] font-medium">
             Domain name
