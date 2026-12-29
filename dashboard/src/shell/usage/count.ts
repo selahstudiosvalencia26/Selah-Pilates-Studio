@@ -21,6 +21,23 @@ export function spaceWarning(s: Space): string | null {
   return `Getting full: ${names}. Tell your builder soon, before it reaches the limit.`;
 }
 
+export type Left = { label: string; words: string; used: number };
+
+/** What is left, in plain words, for the little status card: emails today, and room for information and photos. Only what is known. */
+export function leftRows(emails: EmailCount, space: Space): Left[] {
+  const rows: Left[] = [];
+  if (emails.ok) {
+    const day = EMAIL_LIMITS[emails.via].day;
+    rows.push({ label: "Emails left today", words: `${Math.max(0, day - emails.today)} of ${day}`, used: emails.today / day });
+  }
+  if (space.ok) {
+    const left = (limit: number, used: number) => `${megabytes(Math.max(0, limit - used))} of ${megabytes(limit)}`;
+    rows.push({ label: "Information space left", words: left(SPACE_LIMITS.database, space.database), used: space.database / SPACE_LIMITS.database });
+    rows.push({ label: "Photo space left", words: left(SPACE_LIMITS.files, space.files), used: space.files / SPACE_LIMITS.files });
+  }
+  return rows;
+}
+
 export function countDays(days: Record<string, number>, now: Date): { today: number; month: number } {
   const day = now.toISOString().slice(0, 10);
   const month = Object.entries(days).reduce((n, [d, c]) => (d.slice(0, 7) === day.slice(0, 7) ? n + c : n), 0);

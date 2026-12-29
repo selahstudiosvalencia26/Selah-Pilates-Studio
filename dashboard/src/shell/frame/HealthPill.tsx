@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/kit/Button";
+import { FULL_WARNING } from "@/shell/usage/count";
 import { readPill, type PillState } from "@/shell/usage/pillAction";
 
 const SYSTEMS = "/preview/systems";
@@ -88,7 +89,7 @@ export default function HealthPill() {
         <div
           role="dialog"
           aria-label="Is it running?"
-          className={`relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 ${closing ? "max-lg:animate-[sheet-out_200ms_cubic-bezier(0.4,0,1,1)_both] lg:animate-[pill-out_150ms_ease-in_both]" : "max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] lg:animate-[pill-in_150ms_ease-out]"} max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:w-80 lg:rounded-xl motion-reduce:animate-none`}
+          className={`relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:max-h-[85dvh] max-lg:overflow-y-auto max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 ${closing ? "max-lg:animate-[sheet-out_200ms_cubic-bezier(0.4,0,1,1)_both] lg:animate-[pill-out_150ms_ease-in_both]" : "max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] lg:animate-[pill-in_150ms_ease-out]"} max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:w-80 lg:rounded-xl motion-reduce:animate-none`}
         >
           <span aria-hidden className="mx-auto h-1 w-10 rounded-full bg-border-strong lg:hidden" />
           <ul className="grid gap-3">
@@ -105,6 +106,22 @@ export default function HealthPill() {
               </li>
             ))}
           </ul>
+          {pill.left.length > 0 && (
+            <div className="grid gap-2.5 border-t border-border pt-3">
+              <p className="text-xs font-semibold text-text-soft">What is left</p>
+              {pill.left.map((r) => (
+                <div key={r.label} className="grid gap-1.5">
+                  <p className="flex justify-between gap-3">
+                    <span className="text-text-soft">{r.label}</span>
+                    <span className="font-medium tabular-nums">{r.words}</span>
+                  </p>
+                  <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-selected">
+                    <span className={`block h-full rounded-full ${r.used >= FULL_WARNING ? "bg-warning" : "bg-accent"}`} style={{ width: `${Math.min(100, Math.max(0, (1 - r.used) * 100))}%` }} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
           <Link href={SYSTEMS} className={`${buttonClass("secondary")} mt-1 w-full justify-center`}>
             Open Systems
           </Link>

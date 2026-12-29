@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countDays, megabytes, SPACE_LIMITS, spaceWarning } from "./count";
+import { countDays, leftRows, megabytes, SPACE_LIMITS, spaceWarning } from "./count";
 
 describe("what can run out", () => {
   it("adds up what was sent today and this month", () => {
@@ -14,6 +14,17 @@ describe("what can run out", () => {
     expect(spaceWarning({ ok: true, database: 0.7 * SPACE_LIMITS.database, files: 0 })).toMatch(/information \(70% full\)/);
     expect(spaceWarning({ ok: true, database: 0.8 * SPACE_LIMITS.database, files: 0.9 * SPACE_LIMITS.files })).toMatch(/information \(80% full\) and photos \(90% full\)/);
     expect(spaceWarning({ ok: true, database: 2 * SPACE_LIMITS.database, files: 0 })).toMatch(/100% full/);
+  });
+  it("says what is left, and only what is known", () => {
+    const mb = 1024 * 1024;
+    const rows = leftRows({ ok: true, today: 20, month: 90, via: "gmail" }, { ok: true, database: 13 * mb, files: 1 * mb });
+    expect(rows.map((r) => [r.label, r.words])).toEqual([
+      ["Emails left today", "480 of 500"],
+      ["Information space left", "487 MB of 500 MB"],
+      ["Photo space left", "1023 MB of 1 GB"],
+    ]);
+    expect(leftRows({ ok: false, why: "off" }, { ok: false, why: "off" })).toEqual([]);
+    expect(leftRows({ ok: true, today: 900, month: 900, via: "gmail" }, { ok: false, why: "missing" })[0]?.words).toBe("0 of 500");
   });
   it("writes sizes in plain words", () => {
     expect(megabytes(0)).toBe("0 MB");
