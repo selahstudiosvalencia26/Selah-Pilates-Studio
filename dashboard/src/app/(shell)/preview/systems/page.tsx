@@ -12,6 +12,8 @@ import { readDomain } from "@/shell/usage/store";
 import { readEmails, readSpace } from "@/shell/usage/numbers";
 import UsagePanel from "@/shell/usage/UsagePanel";
 import HealthPanel from "@/shell/usage/HealthPanel";
+import { whereToCheck } from "@/shell/usage/links";
+import WhereToCheck from "@/shell/usage/WhereToCheck";
 import { readHealth } from "@/shell/usage/healthRead";
 import { isOwner } from "@/shell/systems/owner";
 import { isMaster } from "@/shell/systems/master";
@@ -85,6 +87,7 @@ export default async function SystemsPage() {
             What can run out
           </h2>
           <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
+          <WhereToCheck places={whereToCheck(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", emails.ok ? emails.via : "gmail")} />
         </section>
 
         <section aria-labelledby="running" className="grid grid-cols-[minmax(0,1fr)] gap-2">
