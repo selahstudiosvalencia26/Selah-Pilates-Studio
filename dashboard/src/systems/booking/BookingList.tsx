@@ -12,7 +12,7 @@ import { peso } from "./pricing";
 import type { Booking, Settings } from "./schema";
 import { bookingRef } from "./ref";
 import { nextSort, SORT_COLUMNS, sortBookings, type Sort, type SortKey } from "./sort";
-import { payState, payStateWords } from "./payState";
+import { listAction, payState, payStateWords } from "./payState";
 import StatusTag from "./StatusTag";
 import { btn, card, field, link, pick, primary } from "./ui";
 
@@ -21,7 +21,7 @@ type DepositRule = Pick<Settings, "depositRequired" | "depositKind" | "depositAm
 const PER_PAGE = 10;
 const TICK = "grid h-12 w-12 shrink-0 cursor-pointer place-items-center self-stretch";
 // The same columns for the names at the top and for every row, so they line up.
-const COLUMNS = "lg:grid lg:grid-cols-[5.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-4";
+const COLUMNS = "lg:grid lg:grid-cols-[5.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1.1fr)_minmax(0,1.5fr)] lg:gap-4";
 
 // What is happening with the money, in a few words.
 const moneyNote = (b: Booking, rule: DepositRule & { zone: string }) => {
@@ -44,18 +44,18 @@ const FILTERS = [
 ] as const;
 
 export default function BookingList({ bookings: saved, zone, now, removedId, heading, rule }: { bookings: Booking[]; zone: string; now: string; rule: DepositRule; removedId?: string; heading?: string }) {
-  // A step on ticked bookings shows on the list at once. Only the ones the step fits change; the rest stay as they were.
-  const [bookings, show] = useOptimistic(saved, (now: Booking[], step: { kind: BulkKind; ids: string[] }) =>
-    step.kind === "delete"
-      ? now.filter((b) => !step.ids.includes(b.id))
-      : now.map((b) => {
-          if (!step.ids.includes(b.id)) return b;
-          if (step.kind === "paid" && b.status === "requested") return { ...b, status: "confirmed" as const, deposit: b.deposit === "waiting" ? ("paid" as const) : b.deposit };
-          if (step.kind === "done" && b.status === "confirmed") return { ...b, status: "done" as const };
-          if (step.kind === "cancel" && (b.status === "requested" || b.status === "confirmed")) return { ...b, status: "cancelled" as const };
-          return b;
-        }),
-  );
+  // A step on ticked bookings shows on the list at once. Only the ones the step fits change; the rest stay as they were.
+  const [bookings, show] = useOptimistic(saved, (now: Booking[], step: { kind: BulkKind; ids: string[] }) =>
+    step.kind === "delete"
+      ? now.filter((b) => !step.ids.includes(b.id))
+      : now.map((b) => {
+          if (!step.ids.includes(b.id)) return b;
+          if (step.kind === "paid" && b.status === "requested") return { ...b, status: "confirmed" as const, deposit: b.deposit === "waiting" ? ("paid" as const) : b.deposit };
+          if (step.kind === "done" && b.status === "confirmed") return { ...b, status: "done" as const };
+          if (step.kind === "cancel" && (b.status === "requested" || b.status === "confirmed")) return { ...b, status: "cancelled" as const };
+          return b;
+        }),
+  );
   const [filter, setFilter] = useState<(typeof FILTERS)[number]["id"]>("all");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -173,13 +173,16 @@ export default function BookingList({ bookings: saved, zone, now, removedId, hea
                   );
                 })}
               </div>
+              <span aria-hidden className="hidden w-40 shrink-0 pr-3 text-center text-xs font-medium text-text-soft lg:block">
+                Action
+              </span>
               <span aria-hidden className="py-3 text-xs font-medium text-text-soft lg:hidden">
                 Tick all
               </span>
             </div>
             <ul className="divide-y divide-border">
               {rows.map((b) => (
-                <li key={b.id} className={`flex items-center transition-colors duration-150 ${ticked.has(b.id) ? "bg-selected" : "hover:bg-hover"}`}>
+                <li key={b.id} className={`flex flex-wrap items-center lg:flex-nowrap transition-colors duration-150 ${ticked.has(b.id) ? "bg-selected" : "hover:bg-hover"}`}>
                   <label className={TICK}>
                     <input type="checkbox" className="h-4 w-4 accent-accent" aria-label={`Tick ${b.customerName}, ${bookingRef(b.id)}`} checked={ticked.has(b.id)} onChange={(e) => tick(b.id, e.target.checked)} />
                   </label>
@@ -197,19 +200,29 @@ export default function BookingList({ bookings: saved, zone, now, removedId, hea
                       <span className="block truncate">{b.price === undefined ? "" : peso(b.price)}</span>
                       <span className="block truncate text-xs text-text-soft">{moneyNote(b, { zone, ...rule })}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-2 lg:justify-end">
+                    <span className="flex flex-wrap items-center gap-2 lg:flex-nowrap lg:justify-end lg:whitespace-nowrap">
                       {b.deposit === "waiting" && b.history.some((h) => h.what === "Customer sent a payment screenshot") && (
                         <span className="shrink-0 rounded-md bg-selected px-2 py-0.5 text-xs font-medium text-accent-ink">Receipt sent</span>
                       )}
-                      <StatusTag booking={b} />
                       {(() => {
                         const state = payState(b);
                         return state ? (
                           <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${state === "full" ? "bg-selected text-success" : "border border-border text-warning"}`}>{payStateWords(state)}</span>
                         ) : null;
                       })()}
+                      <StatusTag booking={b} />
                     </span>
                   </Link>
+                  <span className="basis-full px-3 pb-3 lg:w-40 lg:basis-auto lg:shrink-0 lg:p-0 lg:pr-3">
+                    {(() => {
+                      const action = listAction(b);
+                      return action ? (
+                        <Link href={`/booking/${b.id}?pay=${action.pay}`} className={`${btn} w-full justify-center`}>
+                          {action.label}
+                        </Link>
+                      ) : null;
+                    })()}
+                  </span>
                 </li>
               ))}
             </ul>

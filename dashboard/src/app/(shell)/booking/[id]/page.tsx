@@ -18,8 +18,9 @@ import { whenWords } from "@/systems/booking/time";
 
 export const dynamic = "force-dynamic";
 
-export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BookingPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pay?: string }> }) {
   const { id } = await params;
+  const { pay } = await searchParams; // from the list: open the payment box straight away
   const { bookings, settings } = await readData();
   const b = bookings.find((x) => x.id === id && x.deletedAt === null);
   if (!b || !(await myPermissions()).some((x) => x === "*" || x === "booking.view")) notFound();
@@ -76,7 +77,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
         <div className="border-t border-border pt-4">
-          <BookingActions booking={b} depositDefault={pesos} today={todayInZone(zone)} methods={methods} />
+          <BookingActions booking={b} depositDefault={pesos} today={todayInZone(zone)} methods={methods} startPanel={pay === "deposit" || pay === "settle" ? pay : null} />
         </div>
       </section>
       </LiveBooking>

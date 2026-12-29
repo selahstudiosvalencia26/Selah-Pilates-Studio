@@ -10,4 +10,12 @@ export function payState(b: Pick<Booking, "deposit" | "depositAmount" | "price" 
   return rest <= 0 || b.settledOn ? "full" : "part";
 }
 
+// The one step worth a button on the list: money that is waiting to be recorded. Pressing it opens that booking with the payment box ready.
+export type ListAction = { label: string; pay: "deposit" | "settle" };
+export function listAction(b: Pick<Booking, "deposit" | "depositAmount" | "price" | "settledOn" | "status">): ListAction | null {
+  if (b.status === "requested" && b.deposit === "waiting") return { label: "Payment received", pay: "deposit" };
+  if (b.status === "confirmed" && payState(b) === "part") return { label: "Rest received", pay: "settle" };
+  return null;
+}
+
 export const payStateWords = (s: Exclude<PayState, null>) => (s === "full" ? "Paid in full" : "Partly paid");

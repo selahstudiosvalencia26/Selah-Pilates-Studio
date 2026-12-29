@@ -15,10 +15,10 @@ import { btn, field, hintCls, labelCls, link, primary } from "./ui";
 // and anything bigger than a click (deposit, cancel) opens a small panel right here instead of a new page.
 type Panel = null | "deposit" | "settle" | "cancel";
 
-export default function BookingActions({ booking, depositDefault, today, methods = METHODS }: { booking: Booking; depositDefault: string; today: string; methods?: readonly Method[] }) {
+export default function BookingActions({ booking, depositDefault, today, methods = METHODS, startPanel = null }: { booking: Booking; depositDefault: string; today: string; methods?: readonly Method[]; startPanel?: Panel }) {
   const router = useRouter();
   const { booking: b, change } = useLive(booking); // already shows a step that is still being saved
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(startPanel);
   const [problem, setProblem] = useState("");
   const [pending, start] = useTransition();
   const [amount, setAmount] = useState(depositDefault);

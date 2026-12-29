@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { payState } from "./payState";
+import { listAction, payState } from "./payState";
 
 const base = { status: "confirmed", deposit: "paid", depositAmount: 17500, price: 35000, settledOn: null } as const;
+
+describe("listAction", () => {
+  it("asks for the deposit, then for the rest, then nothing", () => {
+    expect(listAction({ ...base, status: "requested", deposit: "waiting" })?.pay).toBe("deposit");
+    expect(listAction(base)?.pay).toBe("settle");
+    expect(listAction({ ...base, settledOn: "2026-12-30" })).toBeNull();
+    expect(listAction({ ...base, status: "cancelled" })).toBeNull();
+  });
+});
 
 describe("payState", () => {
   it("is part when only the deposit is paid", () => expect(payState(base)).toBe("part"));
