@@ -13,6 +13,7 @@ import { depositLine, paymentMessage, sizeLine, whenLine } from "@/systems/booki
 import PaymentRequest from "@/systems/booking/PaymentRequest";
 import { depositFor, peso } from "@/systems/booking/pricing";
 import { readData } from "@/systems/booking/store";
+import { METHODS, type Method } from "@/systems/booking/schema";
 import { whenWords } from "@/systems/booking/time";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,9 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   if (!b || !(await myPermissions()).some((x) => x === "*" || x === "booking.view")) notFound();
   const proof = await readProof(b.id);
   const zone = settings.zone;
+  // "Paid by" lists only the ways this studio takes money (the accounts saved in Settings), plus cash. Nothing saved: all ways.
+  const saved = [...new Set(settings.payAccounts.map((a) => a.kind))] as Method[];
+  const methods: Method[] = saved.length ? [...saved, "cash"] : [...METHODS];
   const pesos = ((b.depositAmount || depositFor(settings, b.price) || settings.depositAmount) / 100).toFixed(2).replace(/\.00$/, "");
 
   const asking = b.status === "requested" && b.deposit === "waiting";
@@ -72,7 +76,7 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
         <div className="border-t border-border pt-4">
-          <BookingActions booking={b} depositDefault={pesos} today={todayInZone(zone)} />
+          <BookingActions booking={b} depositDefault={pesos} today={todayInZone(zone)} methods={methods} />
         </div>
       </section>
       </LiveBooking>

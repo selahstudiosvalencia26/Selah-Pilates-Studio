@@ -55,6 +55,7 @@ export default function MobileMenu({
             className={`h-5 w-5 shrink-0 ${on ? "text-accent-ink" : ""}`}
           />
           {item.title}
+          {item.badge ? <span className="kit-fade ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-text px-1.5 text-[11px] font-semibold tabular-nums text-card">{item.badge}</span> : null}
           <PendingReporter href={item.href} />
         </Link>
       </li>

@@ -52,7 +52,7 @@ export function ThemeRow({ className, collapsed }: { className: string; collapse
   const { theme, flip, label } = useTheme();
   const words = theme === "dark" ? "Light mode" : "Dark mode";
   return (
-    <button type="button" onClick={flip} aria-label={label} title={collapsed ? words : undefined} className={className}>
+    <button type="button" onClick={flip} aria-label={label} className={className}>
       <Icon name={theme === "dark" ? "sun" : "moon"} weight="medium" className="h-5 w-5 shrink-0" />
       <span aria-hidden={collapsed} className={`truncate whitespace-nowrap transition-opacity duration-150 ${collapsed ? "opacity-0" : "opacity-100"}`}>
         {words}

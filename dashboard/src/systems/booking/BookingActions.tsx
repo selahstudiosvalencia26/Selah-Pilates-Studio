@@ -8,21 +8,21 @@ import AskFirst from "./AskFirst";
 import { cancelAction, confirmAction, depositAction, finishAction, removeAction, settleAction } from "./actions";
 import { useLive } from "./LiveBooking";
 import { peso } from "./pricing";
-import { METHODS, METHOD_NAMES, type Booking } from "./schema";
+import { METHODS, METHOD_NAMES, type Booking, type Method } from "./schema";
 import { btn, field, hintCls, labelCls, link, primary } from "./ui";
 
 // The steps a person can take on one booking. Only the steps that make sense for its state are shown, each says what it does,
 // and anything bigger than a click (deposit, cancel) opens a small panel right here instead of a new page.
 type Panel = null | "deposit" | "settle" | "cancel";
 
-export default function BookingActions({ booking, depositDefault, today }: { booking: Booking; depositDefault: string; today: string }) {
+export default function BookingActions({ booking, depositDefault, today, methods = METHODS }: { booking: Booking; depositDefault: string; today: string; methods?: readonly Method[] }) {
   const router = useRouter();
   const { booking: b, change } = useLive(booking); // already shows a step that is still being saved
   const [panel, setPanel] = useState<Panel>(null);
   const [problem, setProblem] = useState("");
   const [pending, start] = useTransition();
   const [amount, setAmount] = useState(depositDefault);
-  const [method, setMethod] = useState<string>(METHODS[0]);
+  const [method, setMethod] = useState<string>(methods[0] ?? METHODS[0]);
   const [paidOn, setPaidOn] = useState(today);
   const [keep, setKeep] = useState(true);
   const [deleting, setDeleting] = useState(false);
@@ -107,7 +107,7 @@ export default function BookingActions({ booking, depositDefault, today }: { boo
               <label htmlFor="dep-method" className={labelCls}>
                 Paid by
               </label>
-              <Select id="dep-method" label="Paid by" value={method} onChange={setMethod} options={METHODS.map((m) => ({ value: m, label: METHOD_NAMES[m] }))} />
+              <Select id="dep-method" label="Paid by" value={method} onChange={setMethod} options={methods.map((m) => ({ value: m, label: METHOD_NAMES[m] }))} />
             </div>
             <div>
               <label htmlFor="dep-date" className={labelCls}>
@@ -130,7 +130,7 @@ export default function BookingActions({ booking, depositDefault, today }: { boo
               <label htmlFor="rest-method" className={labelCls}>
                 Paid by
               </label>
-              <Select id="rest-method" label="Paid by" value={method} onChange={setMethod} options={METHODS.map((m) => ({ value: m, label: METHOD_NAMES[m] }))} />
+              <Select id="rest-method" label="Paid by" value={method} onChange={setMethod} options={methods.map((m) => ({ value: m, label: METHOD_NAMES[m] }))} />
             </div>
             <div>
               <label htmlFor="rest-date" className={labelCls}>

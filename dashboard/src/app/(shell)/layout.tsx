@@ -10,6 +10,7 @@ import { loadSystems } from "@/shell/registry";
 import { currentAvatar } from "@/shell/account/status";
 import { isOwner } from "@/shell/systems/owner";
 import Shell from "@/shell/frame/Shell";
+import { readData } from "@/systems/booking/store";
 
 // The frame for every signed-in page. With Supabase set up, only an email on the allowed list gets in. Without it, these pages
 // exist only while developing and are not found on a live site. Nothing here is reachable by a stranger.
@@ -54,7 +55,10 @@ export default async function ShellLayout({ children }: { children: React.ReactN
   const owner = mine.has(EVERYTHING);
   const order = await getMenuOrder();
   const systemsPage = await isOwner(); // the Systems page is in the menu for the owner only
-  const items = [TODAY, ...applyOrder(buildMenu(systems, mine), order), ...(owner ? [PEOPLE_PAGE, SETTINGS_PAGE] : []), ...(systemsPage ? [SYSTEMS_PAGE] : [])];
+  // A number beside Bookings: requests nobody has answered yet. Only for people who may see bookings.
+  const waiting = mine.has("booking.view") || owner ? (await readData().catch(() => null))?.bookings.filter((b) => b.status === "requested" && !b.deletedAt).length ?? 0 : 0;
+  const withBadge = (i: MenuItem): MenuItem => (i.id === "booking" && waiting > 0 ? { ...i, badge: waiting } : i);
+  const items = [TODAY, ...applyOrder(buildMenu(systems, mine), order).map(withBadge), ...(owner ? [PEOPLE_PAGE, SETTINGS_PAGE] : []), ...(systemsPage ? [SYSTEMS_PAGE] : [])];
 
   return (
     <Shell business={brand.name} logoUrl={brand.logoUrl} person={{ name: signedIn?.name ?? "Sample Owner", role: owner ? "Owner" : "Team member", avatarUrl }} items={items} health={systemsPage}>

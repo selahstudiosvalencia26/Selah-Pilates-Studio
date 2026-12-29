@@ -8,7 +8,7 @@ import type { Manifest } from "./systems/manifest";
 
 export type MenuGroup = "general" | "systems" | "manage";
 export type MenuChild = { title: string; href: string };
-export type MenuItem = { id: string; title: string; href: string; icon: string; group: MenuGroup; children?: MenuChild[] };
+export type MenuItem = { id: string; title: string; href: string; icon: string; group: MenuGroup; children?: MenuChild[]; badge?: number };
 
 // Always there for everyone who is signed in.
 export const TODAY: MenuItem = { id: "today", title: "Today", href: "/preview", icon: "today", group: "general" };

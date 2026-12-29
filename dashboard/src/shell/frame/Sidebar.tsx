@@ -8,6 +8,7 @@ import type { MenuItem } from "@/shell/menu";
 import BrandMark from "./BrandMark";
 import Avatar from "./Avatar";
 import { PendingReporter, useNavTarget } from "./NavPending";
+import RailTip from "./RailTip";
 import SignOutRow from "./SignOutRow";
 import { ThemeRow } from "./ThemeToggle";
 import { useInstalled } from "./useInstalled";
@@ -77,12 +78,12 @@ export default function Sidebar({
       (item.children?.some((c) => active(c.href)) ?? false);
     return (
       <li key={item.id}>
+        <RailTip label={item.title} show={collapsed}>
         <Link
           href={item.href}
-          title={collapsed ? item.title : undefined}
           aria-label={item.title}
           aria-current={on ? "page" : undefined}
-          className={`${row} ${on ? current : idle}`}
+          className={`${row} relative ${on ? current : idle}`}
         >
           <Icon
             name={item.icon}
@@ -92,8 +93,14 @@ export default function Sidebar({
           <span aria-hidden className={`flex-1 ${words(collapsed)}`}>
             {item.title}
           </span>
+          {item.badge ? (
+            <span aria-label={`${item.badge} new`} className={`kit-fade grid place-items-center rounded-full bg-text font-semibold tabular-nums text-card ${collapsed ? "absolute right-2 top-1.5 h-4 min-w-4 px-1 text-[10px]" : "h-5 min-w-5 px-1.5 text-[11px]"}`}>
+              {item.badge}
+            </span>
+          ) : null}
           <PendingReporter href={item.href} />
         </Link>
+        </RailTip>
       </li>
     );
   };
@@ -129,12 +136,12 @@ export default function Sidebar({
       </nav>
 
       <div className="grid grid-cols-1 gap-0.5 overflow-hidden border-t border-sidebar-border p-3">
+        <RailTip label="Expand the menu" show={collapsed}>
         <button
           type="button"
           onClick={toggle}
           aria-expanded={!collapsed}
           aria-label={collapsed ? "Expand the menu" : "Collapse the menu"}
-          title={collapsed ? "Expand the menu" : undefined}
           className={`${row} ${idle}`}
         >
           <Icon
@@ -146,26 +153,29 @@ export default function Sidebar({
             Collapse menu
           </span>
         </button>
+        </RailTip>
         {installHref && (
-          <Link href={installHref} title={collapsed ? (installed ? "Phone alerts" : "Install the app") : undefined} aria-label={installed ? "Phone alerts" : "Install the app and turn on alerts"} className={`${row} ${idle}`}>
+          <RailTip label={installed ? "Phone alerts" : "Install app"} show={collapsed}>
+          <Link href={installHref} aria-label={installed ? "Phone alerts" : "Install the app and turn on alerts"} className={`${row} ${idle}`}>
             <Icon name="bell" weight="medium" className="h-5 w-5 shrink-0" />
             <span aria-hidden={collapsed} className={words(collapsed)}>
               {installed ? "Phone alerts" : "Install app"}
             </span>
           </Link>
+          </RailTip>
         )}
-        <ThemeRow collapsed={collapsed} className={`${row} ${idle}`} />
-        <SignOutRow collapsed={collapsed} className={`${row} ${idle}`} />
+        <RailTip label="Change the look" show={collapsed}>
+          <ThemeRow collapsed={collapsed} className={`${row} ${idle}`} />
+        </RailTip>
+        <RailTip label="Sign out" show={collapsed}>
+          <SignOutRow collapsed={collapsed} className={`${row} ${idle}`} />
+        </RailTip>
         {/* The person is also the way to their account (password). One less row in the menu. */}
+        <RailTip label={`Your account: ${person.name}`} show={collapsed}>
         <Link
           href="/preview/account"
           aria-label={`Your account, ${person.name}, ${person.role}`}
           aria-current={active("/preview/account") ? "page" : undefined}
-          title={
-            collapsed
-              ? `Your account: ${person.name}, ${person.role}`
-              : undefined
-          }
           className={`flex h-12 items-center gap-3 overflow-hidden rounded-lg pl-2 pr-3 transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${active("/preview/account") ? "bg-selected" : "hover:bg-hover"}`}
         >
           <Avatar name={person.name} src={person.avatarUrl} />
@@ -180,6 +190,7 @@ export default function Sidebar({
           </div>
           <PendingReporter href="/preview/account" />
         </Link>
+        </RailTip>
       </div>
     </aside>
   );

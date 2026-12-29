@@ -15,6 +15,7 @@ import HealthPanel from "@/shell/usage/HealthPanel";
 import { whereToCheck } from "@/shell/usage/links";
 import { readVercel } from "@/shell/usage/vercelRead";
 import WhereToCheck from "@/shell/usage/WhereToCheck";
+import WhatHappens from "@/shell/usage/WhatHappens";
 import { readHealth } from "@/shell/usage/healthRead";
 import { isOwner } from "@/shell/systems/owner";
 import { isMaster } from "@/shell/systems/master";
@@ -89,6 +90,7 @@ export default async function SystemsPage() {
           </h2>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
             <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
+            <WhatHappens />
             <WhereToCheck places={whereToCheck(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", emails.ok ? emails.via : "gmail")} vercel={vercel} />
           </div>
         </section>
