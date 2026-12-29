@@ -1,0 +1,57 @@
+# Keeps the live database in step with the files in db/. When a commit that changes db/ reaches main, every file in db/ that has not
+# been applied yet is run against the live Supabase database, in number order, each one in a single step (all or nothing).
+# The files are written to be safe to run twice, and applied ones are remembered in a table, so nothing runs a second time.
+#
+# One-time setup, by the owner of the repo (never paste the value anywhere else):
+#   GitHub -> the repo -> Settings -> Secrets and variables -> Actions -> New repository secret
+#   Name: DATABASE_URL   Value: Supabase -> Connect -> "Session pooler" connection string, with the database password filled in.
+name: Update the live database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "db/**"
+      - ".github/workflows/database.yml"
+  workflow_dispatch: {}
+
+# One at a time, in order, and never cancel a run that is half way.
+concurrency:
+  group: live-database
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      PGSSLMODE: require
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secret is there
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "DATABASE_URL is not set. Add it under Settings, Secrets and variables, Actions. Nothing was changed."
+            exit 1
+          fi
+
+      - name: Run the new database files
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q -c "create table if not exists applied_db_files (name text primary key, applied_at timestamptz not null default now()); alter table applied_db_files enable row level security;"
+          for file in $(ls db/*.sql | sort); do
+            name=$(basename "$file")
+            done=$(psql "$DATABASE_URL" -tA -v ON_ERROR_STOP=1 -c "select 1 from applied_db_files where name = '$name'")
+            if [ "$done" = "1" ]; then
+              echo "skip   $name (already applied)"
+              continue
+            fi
+            echo "apply  $name"
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q --single-transaction -f "$file" -c "insert into applied_db_files (name) values ('$name')"
+          done
+          echo "The live database is up to date."

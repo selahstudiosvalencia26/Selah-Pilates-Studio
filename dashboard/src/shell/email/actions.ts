@@ -12,8 +12,11 @@ import { loadSystems } from "@/shell/registry";
 // Saving the email settings. On a live site only a signed-in owner may.
 const NOT_CONNECTED = "Saving is not connected yet.";
 
+// The studio email and the sender name are set up by the builder and shown read-only, so a saved change is refused here too: hiding the
+// boxes alone would not stop a call made by hand.
 export async function saveEmailDetails(input: unknown): Promise<Result> {
   if (!(await canSave())) return err(NOT_CONNECTED);
+  if (process.env.EMAIL_DETAILS_EDITABLE !== "on") return err("These are set up for you. Ask your builder to change them.");
   const parsed = emailDetailsSchema.safeParse(input);
   if (!parsed.success) return err(parsed.error.issues[0]?.message ?? "Check the details and try again.");
   await changeEmailSettings((s) => void Object.assign(s, parsed.data));

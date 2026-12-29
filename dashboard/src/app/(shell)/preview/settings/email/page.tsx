@@ -15,12 +15,12 @@ const when = (iso: string) => new Intl.DateTimeFormat("en-PH", { timeZone: "Asia
 export default async function EmailSettingsPage() {
   const [{ senderName, replyTo, staffTo }, person, last] = await Promise.all([readEmailSettings(), currentUser(), lastEmail()]);
   return (
-    <EmailDetailsForm initial={{ senderName: senderName || getBusiness().name, replyTo, staffTo }} suggestion={person?.email} ready={mailReady()}>
-      {last && (
-        <p role="status" className={`card mb-4 p-4 text-sm ${last.ok ? "text-text-soft" : "!border-danger text-danger"}`}>
-          {last.ok ? "Last email sent" : "Last email was not sent"} {when(last.at)} to {last.to}.{!last.ok && ` Reason from the email service: ${last.why}`}
-        </p>
-      )}
+    <EmailDetailsForm
+      initial={{ senderName: senderName || getBusiness().name, replyTo, staffTo }}
+      suggestion={person?.email}
+      ready={mailReady()}
+      last={last ? { bad: !last.ok, text: `${last.ok ? "Last email sent" : "Last email was not sent"} ${when(last.at)} to ${last.to}.${last.ok ? "" : ` Reason from the email service: ${last.why}`}` } : null}
+    >
       {mailReady() && <SampleEmails start={replyTo} />}
       <SystemEmails />
     </EmailDetailsForm>
