@@ -10,7 +10,7 @@ import { field, labelCls } from "./ui";
 const USUAL = [25, 50, 75, 100];
 
 const chip = (on: boolean) =>
-  `min-h-11 rounded-lg border px-4 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent ${on ? "border-accent bg-accent font-medium text-accent-contrast" : "border-border-strong hover:bg-hover"}`;
+  `min-h-11 rounded-lg border px-3 text-sm sm:px-4 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-accent ${on ? "border-accent bg-accent font-medium text-accent-contrast" : "border-border-strong hover:bg-hover"}`;
 
 type Props = {
   value: Pick<Settings, "depositKind" | "depositPercent">;
@@ -33,7 +33,7 @@ export default function DepositChoice({ value, prices, onChange }: Props) {
       <p id="dep-share" className={labelCls}>
         How much do customers pay when booking?
       </p>
-      <div role="radiogroup" aria-labelledby="dep-share" className="flex flex-wrap gap-2">
+      <div role="radiogroup" aria-labelledby="dep-share" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         {USUAL.map((n) => (
           <button key={n} type="button" role="radio" aria-checked={percent && !typing && value.depositPercent === n} onClick={() => pick(n)} className={chip(percent && !typing && value.depositPercent === n)}>
             {n === 100 ? "100% (full price)" : `${n}%`}

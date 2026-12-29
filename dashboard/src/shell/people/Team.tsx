@@ -160,13 +160,16 @@ export default function Team({ owners, members, roles, business }: { owners: str
               </span>
               <span className="shrink-0 text-xs text-text-soft">{m.mustChange ? "Has not signed in yet" : "Active"}</span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="grid gap-1.5">
+              <p className="text-xs text-text-soft">Role</p>
               <Roles roles={grantable} chosen={m.roles} onPick={(ids) => run(() => setPersonRoles({ email: m.email, roles: ids }))} label={`Role for ${m.name}`} />
-              <div className="flex flex-wrap gap-2">
-                <button type="button" disabled={pending} onClick={() => reset(m)} className={buttonClass()}>
+            </div>
+            <div className="border-t border-border pt-3">
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+                <button type="button" disabled={pending} onClick={() => reset(m)} className={`${buttonClass()} justify-center`}>
                   New password
                 </button>
-                <button type="button" disabled={pending} onClick={() => run(() => removePerson(m.email), () => setRemoved(m))} className={buttonClass("danger")}>
+                <button type="button" disabled={pending} onClick={() => run(() => removePerson(m.email), () => setRemoved(m))} className={`${buttonClass("danger")} justify-center`}>
                   <Icon name="trash" className="h-4 w-4" />
                   Remove
                 </button>

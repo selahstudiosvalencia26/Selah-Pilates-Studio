@@ -50,15 +50,15 @@ export default function EmailList({ system, title, icon, rows, from }: { system:
         <ul className="divide-y divide-border">
           {ordered.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
-              <div className="min-w-0 flex-1 basis-56">
+              <div className="min-w-0 basis-full sm:flex-1 sm:basis-56">
                 <p className={`text-sm ${r.sends ? "font-medium" : "text-text-soft"}`}>{r.label}</p>
                 <p className="text-xs text-text-soft">{r.when}</p>
               </div>
-              <span className="w-24 shrink-0 text-xs text-text-soft">To: {TO[r.to] ?? r.to}</span>
+              <span className="min-w-0 flex-1 text-xs text-text-soft sm:w-24 sm:flex-none sm:shrink-0">To: {TO[r.to] ?? r.to}</span>
               <button type="button" onClick={() => setShown(r)} aria-label={`Preview: ${r.label}`} className="min-h-11 rounded-md px-2 text-sm text-text-soft underline underline-offset-4 hover:text-text focus-visible:outline-2 focus-visible:outline-accent">
                 Preview
               </button>
-              <span className="flex w-28 shrink-0 justify-end">
+              <span className="flex shrink-0 justify-end sm:w-28">
                 {r.sends ? (
                   <button
                     type="button"
@@ -69,7 +69,7 @@ export default function EmailList({ system, title, icon, rows, from }: { system:
                     onClick={() => flip(r.id, !on[r.id])}
                     className={`relative h-6 w-11 rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${on[r.id] ? "border-accent bg-accent" : "border-border-strong bg-surface"}`}
                   >
-                    <span aria-hidden className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-card shadow-sm transition-transform duration-150 motion-reduce:transition-none ${on[r.id] ? "translate-x-5" : ""}`} />
+                    <span aria-hidden className={`absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-card shadow-sm transition-transform duration-150 motion-reduce:transition-none ${on[r.id] ? "translate-x-5" : ""}`} />
                   </button>
                 ) : (
                   <span title={r.why} className="rounded-md bg-surface px-2 py-1 text-xs text-text-soft">

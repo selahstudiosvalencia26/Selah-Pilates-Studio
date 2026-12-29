@@ -8,12 +8,12 @@ export const dynamic = "force-dynamic";
 export default async function BookingSettingsPage() {
   return (
     <>
-      <div className="mb-5 flex flex-wrap justify-end gap-2">
+      <div className="mb-5 grid gap-2 sm:flex sm:flex-wrap sm:justify-end">
         {/* The emails live in the dashboard's own Settings, with the studio email. */}
-        <Link href="/preview/settings/email" className={buttonClass()}>
+        <Link href="/preview/settings/email" className={`${buttonClass()} justify-center`}>
           Email settings
         </Link>
-        <Link href="/booking/settings/preview" className={buttonClass()}>
+        <Link href="/booking/settings/preview" className={`${buttonClass()} justify-center`}>
           See what customers see
         </Link>
       </div>

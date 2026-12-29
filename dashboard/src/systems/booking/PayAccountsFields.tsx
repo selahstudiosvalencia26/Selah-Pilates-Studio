@@ -7,7 +7,7 @@ import Select from "@/kit/Select";
 import { caretAfter, formatAccountNumber } from "./accountNumber";
 import { PAY_KINDS, PAY_KIND_NAMES, type PayAccount, type PayKind } from "./schema";
 import QrCropper from "./QrCropper";
-import { btn, hintCls, labelCls, link } from "./ui";
+import { btn, hintCls, labelCls } from "./ui";
 
 // How customers pay the deposit: any number of ways (GCash, Maya, another e-wallet, a bank account), each with its own QR
 // picture. A chosen picture is cropped and zoomed first (QrCropper), then checked again on the server.
@@ -72,7 +72,7 @@ function Account({ account: a, change, remove }: { account: PayAccount; change: 
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => (e.preventDefault(), choose(e.dataTransfer.files[0]))}
               aria-label={a.qr ? `Change the ${title} QR picture` : `Add a ${title} QR picture`}
-              className={`grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-xl border transition-[background-color,transform] duration-150 hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.96] motion-reduce:transition-none ${a.qr ? "border-border" : "border-dashed border-border-strong"}`}
+              className={`grid shrink-0 place-items-center ${a.qr ? "h-20 w-20" : "h-11 w-11"} overflow-hidden rounded-xl border transition-[background-color,transform] duration-150 hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent active:scale-[0.96] motion-reduce:transition-none ${a.qr ? "border-border" : "border-dashed border-border-strong"}`}
             >
               {a.qr ? (
                 // eslint-disable-next-line @next/next/no-img-element -- the owner's own picture, held as data
@@ -81,14 +81,16 @@ function Account({ account: a, change, remove }: { account: PayAccount; change: 
                 <Icon name="plus" className="h-5 w-5 text-text-soft" />
               )}
             </button>
-            <button type="button" className={`${link} min-h-11 whitespace-nowrap`} onClick={() => pick.current?.click()}>
-              {a.qr ? "Change" : "Add picture"}
-            </button>
-            {a.qr && (
-              <button type="button" className={`${link} min-h-11 whitespace-nowrap`} onClick={() => change({ qr: "" })}>
-                Remove picture
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={`${btn} whitespace-nowrap`} onClick={() => pick.current?.click()}>
+                {a.qr ? "Change" : "Add picture"}
               </button>
-            )}
+              {a.qr && (
+                <button type="button" className={`${btn} whitespace-nowrap`} onClick={() => change({ qr: "" })}>
+                  Remove
+                </button>
+              )}
+            </div>
           </div>
           {problem && (
             <p role="alert" className="mt-1.5 text-xs text-danger">

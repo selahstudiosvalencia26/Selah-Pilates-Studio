@@ -21,7 +21,7 @@ export type CronLast = { at: string; ok: boolean; sent: number } | null;
 export function cronHealth(last: CronLast, now: Date, secretSet: boolean, remindersOn: boolean): Health {
   const title = "Class reminders";
   if (!secretSet) return { title, level: "bad", words: "Reminds customers a day before class. Add CRON_SECRET in Vercel to start it." };
-  if (!last) return { title, level: "quiet", words: "Reminds customers a day before class. Runs daily at 8:00 AM. No run yet." };
+  if (!last) return { title, level: "quiet", words: "Reminds customers a day before class. First run: next 8:00 AM." };
   if (now.getTime() - Date.parse(last.at) > 36 * HOUR) return { title, level: "bad", words: `Reminds customers a day before class. Missed a day: last ran ${ago(last.at, now)}.` };
   if (!last.ok) return { title, level: "bad", words: `Reminds customers a day before class. Last run failed ${ago(last.at, now)}. See Vercel, Logs.` };
   return { title, level: "fine", words: `Reminds customers a day before class. Last ran ${ago(last.at, now)}.${remindersOn ? ` Sent ${last.sent}.` : " The reminder email is switched off."}` };

@@ -187,7 +187,7 @@ export default function TimetableEditor({ initial, classes = [] }: { initial: Cl
               onDragEnd={() => (setDragId(null), setOverDay(null))}
               aria-label={`Change ${r.title}, ${DAY_NAMES[r.weekday]} ${clockWords(r.time)}`}
               onClick={() => open({ id: r.id, weekday: r.weekday, time: r.time, title: r.title, spots: String(r.capacity) })}
-              className={`grid min-w-0 cursor-grab rounded-lg border p-3 text-left transition-[background-color,opacity,border-color] hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing motion-reduce:transition-none @2xl:p-2 ${dragId === r.id ? "border-dashed border-border opacity-40" : draft?.id === r.id ? "border-accent" : "border-border bg-card"}`}
+              className={`grid min-w-0 cursor-grab rounded-lg border p-3 text-left max-@xl:w-full transition-[background-color,opacity,border-color] hover:bg-hover focus-visible:outline-2 focus-visible:outline-accent active:cursor-grabbing motion-reduce:transition-none @2xl:p-2 ${dragId === r.id ? "border-dashed border-border opacity-40" : draft?.id === r.id ? "border-accent" : "border-border bg-card"}`}
             >
               <span className="text-sm font-medium">{clockWords(r.time)}</span>
               <span className="truncate text-sm">{r.title}</span>
@@ -217,7 +217,7 @@ export default function TimetableEditor({ initial, classes = [] }: { initial: Cl
             >
               <h3 className="w-full text-sm font-medium @xl:w-24 @2xl:w-full @2xl:truncate @2xl:px-1">{DAY_NAMES[d]}</h3>
               {items}
-              <button type="button" className={`${btn} ml-auto justify-center @2xl:ml-0 @2xl:mt-auto`} aria-label={`Add a class on ${DAY_NAMES[d]}`} onClick={() => open({ id: null, weekday: d, time: "09:00", title: "", spots: "12" })}>
+              <button type="button" className={`${btn} ml-auto justify-center max-@xl:ml-0 max-@xl:w-full @2xl:ml-0 @2xl:mt-auto`} aria-label={`Add a class on ${DAY_NAMES[d]}`} onClick={() => open({ id: null, weekday: d, time: "09:00", title: "", spots: "12" })}>
                 Add
               </button>
             </li>

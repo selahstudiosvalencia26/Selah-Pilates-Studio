@@ -30,7 +30,7 @@ export default function SampleEmails({ start }: { start: string }) {
         </label>
         <div className="flex flex-wrap gap-2">
           <input id="sample-to" type="text" inputMode="email" autoComplete="off" value={to} placeholder="you@gmail.com, another@gmail.com" onChange={(e) => setTo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), send())} className={`${field} min-w-0 flex-1 basis-64`} />
-          <button type="button" className={btn} disabled={pending || to.trim() === ""} onClick={send}>
+          <button type="button" className={`${btn} w-full justify-center sm:w-auto`} disabled={pending || to.trim() === ""} onClick={send}>
             {pending ? "Sending" : "Send tests"}
           </button>
         </div>

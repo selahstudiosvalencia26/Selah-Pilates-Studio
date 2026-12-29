@@ -18,6 +18,7 @@ export default function HealthPill() {
   const path = usePathname();
   const [pill, setPill] = useState<PillState | null>(null);
   const [open, setOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const hidden = path.startsWith(SYSTEMS);
 
@@ -38,6 +39,21 @@ export default function HealthPill() {
     };
   }, [hidden]);
 
+  // On a phone the pill steps aside while the page scrolls, so it never sits on top of what is being read.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    const move = () => {
+      setMoving(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setMoving(false), 700);
+    };
+    document.addEventListener("scroll", move, { capture: true, passive: true });
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("scroll", move, true);
+    };
+  }, []);
+
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;
@@ -54,7 +70,7 @@ export default function HealthPill() {
   if (hidden || !pill) return null;
   const bad = pill.level === "bad";
   return (
-    <div ref={box} className={`fixed bottom-4 right-4 flex animate-[pill-in_200ms_ease-out] flex-col items-end gap-2 motion-reduce:animate-none lg:bottom-5 lg:right-8 ${open ? "z-40" : "z-[15]"}`}>
+    <div ref={box} className={`fixed bottom-4 right-4 flex animate-[pill-in_200ms_ease-out] flex-col items-end gap-2 motion-reduce:animate-none lg:bottom-5 lg:right-8 ${open ? "z-40" : "z-[15]"} ${moving && !open ? "max-lg:pointer-events-none max-lg:opacity-0" : ""} transition-opacity duration-200 motion-reduce:transition-none`}>
       {open && <div aria-hidden onClick={() => setOpen(false)} className="kit-fade fixed inset-0 bg-scrim lg:hidden" />}
       {open && (
         <div
@@ -85,11 +101,12 @@ export default function HealthPill() {
       <button
         type="button"
         aria-expanded={open}
+        aria-label={pill.words}
         onClick={() => setOpen(!open)}
-        className={`flex items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-[13px] font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
+        className={`flex items-center gap-2 rounded-full border bg-card text-[13px] max-lg:h-9 max-lg:w-9 max-lg:justify-center lg:px-3.5 lg:py-2 font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
       >
         <span aria-hidden className={`h-2 w-2 rounded-full ${bad ? "bg-danger" : "bg-success"}`} />
-        {pill.words}
+        <span className="max-lg:hidden">{pill.words}</span>
       </button>
     </div>
   );
