@@ -52,14 +52,6 @@ export const SLOTS: readonly Slot[] = [
     frame: 4 / 3,
   },
   {
-    id: "team-ciara-bergado",
-    label: "Ciara Bergado",
-    where: "About page and the Home team cards",
-    hint: "A friendly portrait of Ciara in the studio, in good light (ask her first).",
-    alt: "Ciara Bergado",
-    frame: 4 / 5,
-  },
-  {
     id: "class-group-mat",
     label: "Group mat classes photo",
     where: "Class page, beside the group mat classes",

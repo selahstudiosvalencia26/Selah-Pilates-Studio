@@ -4,7 +4,7 @@ import { databaseOn, photoBase, readDocument } from "@/kit/database";
 // website itself). Nothing else is ever sent: only these names, and only posts and reviews that are switched on.
 export const dynamic = "force-dynamic";
 
-const FILES = ["site.json", "hours.json", "home.json", "about.json", "class.json", "contact.json", "classes.json", "photos.json", "blog.json", "reviews.json"];
+const FILES = ["site.json", "hours.json", "home.json", "about.json", "class.json", "contact.json", "classes.json", "photos.json", "blog.json", "reviews.json", "team.json"];
 
 export async function GET() {
   if (!databaseOn()) return Response.json({ ok: false }, { status: 503 });

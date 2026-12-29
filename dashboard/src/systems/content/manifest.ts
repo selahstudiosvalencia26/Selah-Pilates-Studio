@@ -20,6 +20,7 @@ export default defineSystem({
       nav: true,
     },
     { path: "/content/lists/blog", title: "Blog", permission: "content.view", nav: true },
+    { path: "/content/lists/team", title: "Team", permission: "content.view", nav: true },
     { path: "/content/lists/reviews", title: "Reviews", permission: "content.view", nav: true },
     {
       path: "/content/contact",

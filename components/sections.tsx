@@ -236,6 +236,7 @@ export function BenefitsSection() {
 }
 
 export function InstructorsSection() {
+  const people = instructors();
   return (
     <section className="overflow-x-clip bg-page pb-24 sm:pb-32">
       <Reveal className={wrap}>
@@ -245,13 +246,13 @@ export function InstructorsSection() {
             {home.instructors.title}
           </h2>
           <p className="mx-auto mt-4 max-w-md text-muted">
-            {instructors.length === 0
+            {people.length === 0
               ? home.instructors.emptyNote
               : home.instructors.text}
           </p>
         </div>
         <InstructorStack
-          instructors={instructors}
+          instructors={people}
           watermark={home.instructors.watermark}
         />
       </Reveal>

@@ -8,6 +8,24 @@ import type { ListDef } from "../listDef";
 // See site/README.md for three worked examples (gym classes, café menu, construction projects).
 export const LISTS: readonly ListDef[] = [
   {
+    id: "team",
+    file: "team.json",
+    title: "Team",
+    itemName: "person",
+    intro: "The people customers meet. Each one gets a card on the Home page and a place on the About page. Press Save changes when you are done.",
+    min: 0,
+    max: 12,
+    nameKey: "name",
+    fields: [
+      { type: "text", key: "name", label: "Name", max: 60 },
+      { type: "text", key: "role", label: "Role", max: 60, hint: "For example: Pilates instructor. You can leave it empty." },
+      { type: "text", key: "bio", label: "Short bio", max: 400, long: true, hint: "A few lines about their training and how they teach." },
+      { type: "boolean", key: "published", label: "On the website", hint: "Show this person on the website" },
+    ],
+    add: [{ label: "Add a person", start: { published: "true" } }],
+    photo: { frame: 4 / 5, where: (i) => `About page and the Home team cards, ${i.name}`, hint: (i) => `A friendly portrait of ${i.name} in the studio, in good light (ask first).` },
+  },
+  {
     id: "reviews",
     file: "reviews.json",
     title: "Reviews",

@@ -110,12 +110,11 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
     },
     {
       title: "Team",
-      note: "The words above the team cards. The bio on a card is written in About, under The team.",
+      note: "The words above the team cards. Add or change the people on the Team tab.",
       fields: [
         { path: ["team", "title"], label: "Heading", type: "text" },
         { path: ["team", "text"], label: "Line under it", type: "text" },
       ],
-      photos: ["team-ciara-bergado"],
     },
     {
       title: "Reviews",
@@ -185,14 +184,6 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
           hint: "While it ends with \"coming soon\", customers do not see it.",
         },
       ],
-    },
-    {
-      title: "The team",
-      note: "Shown next to the team photo.",
-      fields: [
-        { path: ["team", "note"], label: "Short bio", type: "long", hint: "Also shown on the home page card. While it ends with \"coming soon\", customers do not see it." },
-      ],
-      photos: ["team-ciara-bergado"],
     },
   ],
   class: [

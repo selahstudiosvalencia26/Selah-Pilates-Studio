@@ -11,7 +11,6 @@ import { instructors } from "@/content/instructors";
 import { inner } from "@/content/inner";
 import { site } from "@/content/site";
 import {
-  BIO_PLACEHOLDER,
   STORY_PLACEHOLDER,
   written,
 } from "@/content/placeholders";
@@ -295,30 +294,37 @@ export function OfferSection() {
 
 export function TeamSection() {
   const t = inner.about.team;
+  const people = instructors();
   return (
     <section className="bg-page pb-24 sm:pb-32">
       <Reveal className={wrap}>
-        <div className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-16">
-          <PhotoSlot
-            slot={`team-${instructors[0]?.slug}`}
-            sizes="(min-width: 768px) 70vw, 180vw"
-            src={instructors[0]?.image ?? null}
-            alt={instructors[0]?.name ?? ""}
-            hint={t.photoHint}
-            className="aspect-[4/5] w-full"
-          />
-          <div>
-            <Kicker>{t.kicker}</Kicker>
-            <h2 className={`mt-4 ${h2}`}>
-              {instructors.map((i) => i.name).join(", ")}
-            </h2>
-            <p className="mt-4 text-muted">
-              {written(t.note, BIO_PLACEHOLDER)}
-            </p>
-            <LinkButton href={bookHref} variant="dark" className="mt-8">
-              Book a session
-            </LinkButton>
-          </div>
+        <div className="grid gap-16 sm:gap-24">
+          {(people.length > 0 ? people : [null]).map((p, n) => (
+            <div
+              key={p?.slug ?? "none"}
+              className="grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-16"
+            >
+              <PhotoSlot
+                slot={p ? `list-team-${p.slug}` : undefined}
+                sizes="(min-width: 768px) 70vw, 180vw"
+                src={p?.image ?? null}
+                alt={p?.name ?? ""}
+                hint={p ? `A friendly portrait of ${p.name} in the studio.` : t.photoHint}
+                className={`aspect-[4/5] w-full ${n % 2 === 1 ? "md:order-2" : ""}`}
+              />
+              <div>
+                {n === 0 && <Kicker>{t.kicker}</Kicker>}
+                <h2 className={`${n === 0 ? "mt-4 " : ""}${h2}`}>{p?.name ?? ""}</h2>
+                {p?.role && <p className="mt-2 text-lg text-muted">{p.role}</p>}
+                {p?.bio && <p className="mt-4 text-muted">{p.bio}</p>}
+                {n >= people.length - 1 ? (
+                  <LinkButton href={bookHref} variant="dark" className="mt-8">
+                    Book a session
+                  </LinkButton>
+                ) : null}
+              </div>
+            </div>
+          ))}
         </div>
       </Reveal>
     </section>
