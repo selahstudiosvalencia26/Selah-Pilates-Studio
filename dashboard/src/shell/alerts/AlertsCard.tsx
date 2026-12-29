@@ -9,16 +9,21 @@ import { turnOffAlerts, turnOnAlerts, sendTestAlert } from "./actions";
 type Kind = "android" | "iphone";
 type Install = { prompt: () => Promise<unknown> };
 
-const STEPS: Record<Kind, { title: string; steps: string[]; note: string }> = {
+// "video" opens a YouTube search sorted by newest, so the person always lands on the latest how-to for their phone.
+const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=CAI%253D`;
+
+const STEPS: Record<Kind, { title: string; steps: string[]; note: string; video: string }> = {
   android: {
     title: "Android",
     steps: ["Open this page in Chrome.", "Tap the menu (three dots, top right).", "Tap Install app (or Add to Home screen).", "Tap Install.", "Open the app from your home screen, then come back here and turn alerts on."],
     note: "If you see an Install button below, you can tap that instead.",
+    video: yt("how to install a website as an app on android chrome"),
   },
   iphone: {
     title: "iPhone",
     steps: ["Open this page in Safari (not Chrome).", "Tap the Share button (the square with an arrow, at the bottom).", "Scroll down and tap Add to Home Screen.", "Tap Add.", "Open the app from your home screen, then come back here and turn alerts on."],
     note: "Needs iOS 16.4 or newer. iPhones only send alerts to the installed app.",
+    video: yt("how to add a website to the home screen on iphone safari"),
   },
 };
 
@@ -126,6 +131,9 @@ export default function AlertsCard({ publicKey }: { publicKey: string }) {
                 ))}
               </ol>
               <p className="text-xs text-text-soft">{steps.note}</p>
+              <a href={steps.video} target="_blank" rel="noopener noreferrer" className={`${buttonClass("secondary")} justify-center`}>
+                Watch a video for {steps.title}
+              </a>
             </div>
             {install && kind === "android" && (
               <div>
@@ -144,10 +152,10 @@ export default function AlertsCard({ publicKey }: { publicKey: string }) {
           <p className="text-[13px] text-text-soft">Get a pop-up when someone books or sends a receipt, even when the dashboard is closed.</p>
         </div>
         {!canPush ? (
-          <p className="text-[13px] text-text-soft">{mustInstall ? "Install the app first (steps below), then open it from your home screen." : "This browser cannot show alerts. Try Chrome on Android, or the installed app on iPhone."}</p>
+          <p className="text-[13px] text-text-soft">{mustInstall ? "Install the app first (Step 1 above), then open it from your home screen." : "This browser cannot show alerts. Try Chrome on Android, or the installed app on iPhone."}</p>
         ) : mustInstall ? (
           <p role="status" className="text-[13px] text-warning">
-            Install the app first (steps below), then open it from your home screen to turn alerts on.
+            Install the app first (Step 1 above), then open it from your home screen to turn alerts on.
           </p>
         ) : blocked ? (
           <p role="status" className="text-[13px] text-danger">
