@@ -10,6 +10,7 @@ import Avatar from "./Avatar";
 import { PendingReporter, useNavTarget } from "./NavPending";
 import SignOutRow from "./SignOutRow";
 import { ThemeRow } from "./ThemeToggle";
+import { useInstalled } from "./useInstalled";
 
 // The side menu on a computer. On a phone the same items live in a side sheet (MobileMenu).
 // Less is more: the business, one list of places, and below it the few things about the dashboard itself. It folds into
@@ -40,6 +41,7 @@ export default function Sidebar({
   const real = usePathname();
   const path = useNavTarget() ?? real;
   const [collapsed, setCollapsed] = useState(false);
+  const installed = useInstalled();
 
   // Remember the choice on this device. Nothing breaks if the browser will not let us.
   useEffect(() => {
@@ -145,10 +147,10 @@ export default function Sidebar({
           </span>
         </button>
         {installHref && (
-          <Link href={installHref} title={collapsed ? "Install the app" : undefined} aria-label="Install the app and turn on alerts" className={`${row} ${idle}`}>
+          <Link href={installHref} title={collapsed ? (installed ? "Phone alerts" : "Install the app") : undefined} aria-label={installed ? "Phone alerts" : "Install the app and turn on alerts"} className={`${row} ${idle}`}>
             <Icon name="bell" weight="medium" className="h-5 w-5 shrink-0" />
             <span aria-hidden={collapsed} className={words(collapsed)}>
-              Install app
+              {installed ? "Phone alerts" : "Install app"}
             </span>
           </Link>
         )}

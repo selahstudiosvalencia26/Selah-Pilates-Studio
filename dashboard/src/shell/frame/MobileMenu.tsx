@@ -9,6 +9,7 @@ import Avatar from "./Avatar";
 import { PendingReporter, useNavTarget } from "./NavPending";
 import SignOutRow from "./SignOutRow";
 import { ThemeRow } from "./ThemeToggle";
+import { useInstalled } from "./useInstalled";
 
 // The phone menu: one button in the top line that opens a side sheet with every place, however many there are.
 // Ten systems fit as easily as three, because the list scrolls inside the sheet. A real dialog: focus stays inside,
@@ -28,6 +29,7 @@ export default function MobileMenu({
   const real = usePathname();
   const path = useNavTarget() ?? real;
   const sheet = useRef<HTMLDialogElement>(null);
+  const installed = useInstalled();
   const active = (href: string) =>
     href === "/preview"
       ? path === href
@@ -106,7 +108,7 @@ export default function MobileMenu({
             {installHref && (
               <Link href={installHref} onClick={() => sheet.current?.close()} className={`${row} text-sidebar-text hover:bg-hover hover:text-text`}>
                 <Icon name="bell" weight="medium" className="h-5 w-5 shrink-0" />
-                Install app
+                {installed ? "Phone alerts" : "Install app"}
               </Link>
             )}
             <ThemeRow
