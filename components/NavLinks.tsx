@@ -58,8 +58,8 @@ export function NavLinks({ light = false }: { light?: boolean }) {
       {active && (
         <span
           aria-hidden="true"
-          className={`${pill} ${light ? "bg-page/20" : "bg-sand"}`}
-          style={{ transform: `translateX(${active.x}px)`, width: active.w }}
+          className={`pointer-events-none absolute bottom-2 left-0 h-px transition-[transform,width,background-color] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${light ? "bg-page" : "bg-ink"}`}
+          style={{ transform: `translateX(${active.x + 16}px)`, width: Math.max(0, active.w - 32) }}
         />
       )}
 
@@ -79,7 +79,7 @@ export function NavLinks({ light = false }: { light?: boolean }) {
               aria-current={isCurrent ? "page" : undefined}
               className={`relative z-10 inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-700 ${
                 isCurrent
-                  ? `${light ? "text-page" : "text-ink"} ${active ? "" : light ? "bg-page/20" : "bg-sand"}`
+                  ? `${light ? "text-page" : "text-ink"}`
                   : light
                     ? "text-page/80 hover:text-page focus-visible:text-page"
                     : "text-ink/65 hover:text-ink focus-visible:text-ink"
