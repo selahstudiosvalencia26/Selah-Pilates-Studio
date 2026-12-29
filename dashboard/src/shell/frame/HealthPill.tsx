@@ -10,9 +10,10 @@ const EVERY = 5 * 60_000;
 const dot = { fine: "bg-success", bad: "bg-danger", quiet: "bg-border-strong" } as const;
 const word = { fine: "Fine", bad: "Needs a look", quiet: "Waiting" } as const;
 
-// A small "is it running?" note: a pill in the bottom corner on a computer, a dot in the top bar on a phone, on every page except Systems. It loads after the page and checks again when the
-// window comes back. Click it to see each check; the link opens Systems. Owner only: the server returns nothing for anyone else.
-export default function HealthPill({ compact = false }: { compact?: boolean }) {
+// A small "is it running?" pill in the bottom right corner of every page except Systems. It loads after the page and checks again
+// when the window comes back. Click it to see each check: a card above it on a computer, a drawer from the bottom with the page
+// dimmed on a phone. Owner only: the server returns nothing for anyone else.
+export default function HealthPill() {
   const path = usePathname();
   const [pill, setPill] = useState<PillState | null>(null);
   const [open, setOpen] = useState(false);
@@ -21,8 +22,6 @@ export default function HealthPill({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     if (hidden) return;
-    // The pill and the dot both exist in the page; only the one on show asks.
-    if (compact === window.matchMedia("(min-width: 1024px)").matches) return;
     let stop = false;
     let at = 0;
     const check = () => {
@@ -36,7 +35,7 @@ export default function HealthPill({ compact = false }: { compact?: boolean }) {
       stop = true;
       document.removeEventListener("visibilitychange", again);
     };
-  }, [hidden, compact]);
+  }, [hidden]);
 
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -54,9 +53,15 @@ export default function HealthPill({ compact = false }: { compact?: boolean }) {
   if (hidden || !pill) return null;
   const bad = pill.level === "bad";
   return (
-    <div ref={box} className={compact ? "relative lg:hidden" : "fixed bottom-5 right-8 z-[15] hidden animate-[pill-in_200ms_ease-out] flex-col items-end gap-2 motion-reduce:animate-none lg:flex"}>
+    <div ref={box} className={`fixed bottom-4 right-4 flex animate-[pill-in_200ms_ease-out] flex-col items-end gap-2 motion-reduce:animate-none lg:bottom-5 lg:right-8 ${open ? "z-40" : "z-[15]"}`}>
+      {open && <div aria-hidden onClick={() => setOpen(false)} className="kit-fade fixed inset-0 bg-scrim lg:hidden" />}
       {open && (
-        <div role="dialog" aria-label="Is it running?" className={`grid animate-[pill-in_150ms_ease-out] gap-3 rounded-xl border border-border bg-card p-4 text-[13px] shadow-lg motion-reduce:animate-none ${compact ? "absolute right-0 top-full z-30 mt-2 w-[min(20rem,calc(100vw-2rem))]" : "w-80"}`}>
+        <div
+          role="dialog"
+          aria-label="Is it running?"
+          className="relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] lg:w-80 lg:animate-[pill-in_150ms_ease-out] lg:rounded-xl motion-reduce:animate-none"
+        >
+          <span aria-hidden className="mx-auto h-1 w-10 rounded-full bg-border-strong lg:hidden" />
           <ul className="grid gap-3">
             {pill.items.map((h) => (
               <li key={h.title} className="grid gap-0.5">
@@ -80,11 +85,10 @@ export default function HealthPill({ compact = false }: { compact?: boolean }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
-        aria-label={compact ? pill.words : undefined}
-        className={`flex items-center gap-2 rounded-full border bg-card text-[13px] font-medium shadow-sm ${compact ? "h-9 w-9 justify-center" : "px-3.5 py-2"} transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
+        className={`flex items-center gap-2 rounded-full border bg-card px-3.5 py-2 text-[13px] font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
       >
         <span aria-hidden className={`h-2 w-2 rounded-full ${bad ? "bg-danger" : "bg-success"}`} />
-        {!compact && pill.words}
+        {pill.words}
       </button>
     </div>
   );

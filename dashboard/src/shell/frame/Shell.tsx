@@ -43,10 +43,7 @@ export default function Shell({
                 {business}
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              {health && <HealthPill compact />}
-              <MobileMenu items={items} person={person} />
-            </div>
+            <MobileMenu items={items} person={person} />
           </header>
           <div className="frame-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain [container-type:size]">
             <ScrollLine />
