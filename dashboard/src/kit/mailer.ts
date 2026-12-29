@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
 import { allowedEmails } from "@/lib/auth/config";
-import { databaseOn, readDocument, writeDocument } from "./database";
+import { callFunction, databaseOn, readDocument, writeDocument } from "./database";
 import { readEmailSettings, type EmailSettings } from "./emailSettings";
 
 // Sending email. Two ways, both with their secrets in the server's own environment:
@@ -44,8 +44,15 @@ export async function sentByDay(): Promise<Record<string, number>> {
 }
 
 async function countOne(): Promise<void> {
-  const days = await sentByDay();
   const today = new Date().toISOString().slice(0, 10);
+  // Counted inside the database in one step, so two emails sent together are both counted (db/006_usage_detail.sql).
+  try {
+    await callFunction("dashboard_count_email", { day: today });
+    return;
+  } catch {
+    // That file has not been run yet: count the older way.
+  }
+  const days = await sentByDay();
   days[today] = (days[today] ?? 0) + 1;
   await writeDocument("email-count", { days: Object.fromEntries(Object.entries(days).sort().slice(-40)) });
 }

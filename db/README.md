@@ -9,6 +9,7 @@ Paste each file into Supabase (SQL Editor) and press Run, **in number order**. O
 | 003_booking_save_online.sql | Safe saving for the live dashboard |
 | 004_dashboard.sql | Website words, settings, team, photo storage |
 | 005_usage.sql | Space used, on the Systems page |
+| 006_usage_detail.sql | What uses the space, and exact email counting |
 
 These are copies, collected here so they are easy to find. The dashboard keeps its own in `dashboard/src/systems/*/migrations` and `dashboard/supabase/migrations`. A new SQL file goes in both places with the next number here; a test (`dashboard/tests/db-folder.test.ts`) fails if one is missing.
 

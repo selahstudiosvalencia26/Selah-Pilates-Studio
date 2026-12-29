@@ -56,8 +56,9 @@ export function updateHealth(run: UpdateRun | undefined, now: Date): Health {
 }
 
 /** One line for the little pill on every page: all fine, or how many things need a look. */
-export function healthSummary(items: Health[]): { level: "fine" | "bad"; words: string } {
+export function healthSummary(items: Health[], filling = 0): { level: "fine" | "warn" | "bad"; words: string } {
   const bad = items.filter((h) => h.level === "bad").length;
+  if (bad === 0 && filling > 0) return { level: "warn", words: filling === 1 ? "1 limit getting full" : `${filling} limits getting full` };
   if (bad === 0) return { level: "fine", words: "All running" };
   return { level: "bad", words: bad === 1 ? "1 thing needs a look" : `${bad} things need a look` };
 }

@@ -56,5 +56,7 @@ describe("the status pill", () => {
     expect(healthSummary([h("fine"), h("quiet")])).toEqual({ level: "fine", words: "All running" });
     expect(healthSummary([h("fine"), h("bad")])).toEqual({ level: "bad", words: "1 thing needs a look" });
     expect(healthSummary([h("bad"), h("bad")]).words).toBe("2 things need a look");
+    expect(healthSummary([h("fine")], 2)).toEqual({ level: "warn", words: "2 limits getting full" });
+    expect(healthSummary([h("bad")], 2).level).toBe("bad");
   });
 });

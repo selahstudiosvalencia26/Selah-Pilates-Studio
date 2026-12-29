@@ -82,6 +82,8 @@ export default function HealthPill() {
 
   if (hidden || !pill) return null;
   const bad = pill.level === "bad";
+  const warn = pill.level === "warn";
+  const alert = bad || warn;
   return (
     <div ref={box} className={`fixed bottom-4 right-4 flex animate-[pill-in_200ms_ease-out] flex-col items-end gap-2 motion-reduce:animate-none lg:bottom-5 lg:right-8 ${open ? "z-40" : "z-[15]"} ${moving && !open ? "max-lg:pointer-events-none max-lg:opacity-0" : ""} transition-opacity duration-200 motion-reduce:transition-none`}>
       {open && <div aria-hidden onClick={close} className={`fixed inset-0 bg-scrim lg:hidden ${closing ? "animate-[fade-out_200ms_ease-in_both]" : "kit-fade"}`} />}
@@ -109,6 +111,11 @@ export default function HealthPill() {
           {pill.left.length > 0 && (
             <div className="grid gap-2.5 border-t border-border pt-3">
               <p className="text-xs font-semibold text-text-soft">What is left</p>
+              {pill.warnings.map((w) => (
+                <p key={w} role="status" className="font-medium text-warning">
+                  {w}
+                </p>
+              ))}
               {pill.left.map((r) => (
                 <div key={r.label} className="grid gap-1.5">
                   <p className="flex justify-between gap-3">
@@ -132,11 +139,11 @@ export default function HealthPill() {
         aria-expanded={open}
         aria-label={pill.words}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex items-center gap-2 rounded-full border bg-card text-[13px] max-lg:h-9 max-lg:px-3 lg:px-3.5 lg:py-2 font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
+        className={`flex items-center gap-2 rounded-full border bg-card text-[13px] max-lg:h-9 max-lg:px-3 lg:px-3.5 lg:py-2 font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : warn ? "border-warning text-warning" : "border-border text-text-soft"}`}
       >
-        <span aria-hidden className={`h-2 w-2 rounded-full ${bad ? "bg-danger" : "bg-success"}`} />
+        <span aria-hidden className={`h-2 w-2 rounded-full ${bad ? "bg-danger" : warn ? "bg-warning" : "bg-success"}`} />
         {/* On a phone, short: "Status" when all is fine, and the problem itself when not. */}
-        <span className="lg:hidden">{bad ? pill.words : "Status"}</span>
+        <span className="lg:hidden">{alert ? pill.words : "Status"}</span>
         <span className="max-lg:hidden">{pill.words}</span>
       </button>
     </div>

@@ -1,17 +1,18 @@
 // Where to look when a free plan could be filling up, for the things this dashboard cannot count itself. Vercel does not share its
 // usage numbers with an app on a free plan, so for the website the honest answer is a button to the page that has them. Plain rules,
 // no screen, so they are tested alone.
-export type Limit = { name: string; vercel: string; limit: string; why: string };
+// "match", "max" and "unit" let the live report be matched to a limit: any of the words in a service name, the limit as a number, and the unit it is in.
+export type Limit = { name: string; vercel: string; limit: string; why: string; match: string[]; max: number; unit: "count" | "gb" | "hours" };
 export type Place = { title: string; words: string; href: string; button: string; limits?: Limit[] };
 
 // The free Vercel plan's monthly limits that matter for this site, as its Usage page shows them. Written by hand: Vercel does not hand these
 // numbers to an app on a free plan, so the limits are fixed words and the current use is read on Vercel's own page.
 export const VERCEL_LIMITS: Limit[] = [
-  { name: "Photos resized", vercel: "Image Optimization, Transformations", limit: "5,000", why: "Fills first on a photo-heavy website. Each new photo or size counts once." },
-  { name: "Page visits", vercel: "CDN Requests", limit: "1 million", why: "Every page, picture and file a visitor loads." },
-  { name: "Times the site ran", vercel: "Function Invocations", limit: "1 million", why: "Bookings, sign-ins and the open-times check." },
-  { name: "Server working time", vercel: "Fluid Active CPU", limit: "4 hours", why: "Time spent building pages and handling bookings." },
-  { name: "Data from the server", vercel: "Fast Origin Transfer", limit: "10 GB", why: "Data the site pulls from its own server." },
+  { name: "Photos resized", vercel: "Image Optimization, Transformations", limit: "5,000", why: "Fills first on a photo-heavy website. Each new photo or size counts once.", match: ["transformation"], max: 5000, unit: "count" },
+  { name: "Page visits", vercel: "CDN Requests", limit: "1 million", why: "Every page, picture and file a visitor loads.", match: ["cdn request", "edge request"], max: 1_000_000, unit: "count" },
+  { name: "Times the site ran", vercel: "Function Invocations", limit: "1 million", why: "Bookings, sign-ins and the open-times check.", match: ["function invocation"], max: 1_000_000, unit: "count" },
+  { name: "Server working time", vercel: "Fluid Active CPU", limit: "4 hours", why: "Time spent building pages and handling bookings.", match: ["active cpu"], max: 4, unit: "hours" },
+  { name: "Data from the server", vercel: "Fast Origin Transfer", limit: "10 GB", why: "Data the site pulls from its own server.", match: ["fast origin transfer"], max: 10, unit: "gb" },
 ];
 
 /** The Supabase project's own address, from the public project address ("https://abcd1234.supabase.co"). */

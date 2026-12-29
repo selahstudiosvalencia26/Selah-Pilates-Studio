@@ -8,8 +8,10 @@ import { countDays, type EmailCount, type Space } from "./count";
 export async function readSpace(): Promise<Space> {
   if (!databaseOn()) return { ok: false, why: "off" };
   try {
-    const found = await callFunction<{ database: number; files: number }>("dashboard_usage", {});
-    return { ok: true, database: Number(found.database), files: Number(found.files) };
+    const found = await callFunction<{ database: number; files: number; receipts?: number; receiptCount?: number; documents?: number; bookings?: number }>("dashboard_usage", {});
+    // The detail is there once db/006_usage_detail.sql has run; before that the page shows the two totals only.
+    const parts = found.documents === undefined ? undefined : { receipts: Number(found.receipts ?? 0), receiptCount: Number(found.receiptCount ?? 0), documents: Number(found.documents), bookings: Number(found.bookings ?? 0) };
+    return { ok: true, database: Number(found.database), files: Number(found.files), ...(parts ? { parts } : {}) };
   } catch {
     return { ok: false, why: "missing" };
   }

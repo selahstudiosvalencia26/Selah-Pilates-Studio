@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { buttonClass } from "@/kit/Button";
 import { saveDomain } from "./actions";
-import { EMAIL_LIMITS, FULL_WARNING, megabytes, SPACE_LIMITS, spaceWarning, type EmailCount, type Space } from "./count";
+import { EMAIL_LIMITS, emailWarning, FULL_WARNING, megabytes, SPACE_LIMITS, spaceParts, spaceWarning, type EmailCount, type Space } from "./count";
 import type { DomainState } from "./domain";
 import type { Domain } from "./store";
 
@@ -30,7 +30,7 @@ const emailWords = (e: EmailCount) =>
 const spaceWords = (s: Space) =>
   s.ok ? "Free plan limits." : s.why === "off" ? "Shown once Supabase is connected." : "Run the file 002_usage.sql in Supabase to see this.";
 
-function Meter({ title, rows, note, warn = null }: { title: string; note: string; rows: Row[]; warn?: string | null }) {
+function Meter({ title, rows, note, warn = null, extra = null }: { title: string; note: string; rows: Row[]; warn?: string | null; extra?: React.ReactNode }) {
   return (
     <li className="grid min-w-0 content-start gap-3 rounded-xl border border-border bg-card p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
@@ -50,8 +50,26 @@ function Meter({ title, rows, note, warn = null }: { title: string; note: string
           {warn}
         </p>
       )}
+      {extra}
       <p className="text-[13px] text-text-soft">{note}</p>
     </li>
+  );
+}
+
+// What the database space is used by, so the owner knows what to clear first. Hidden until the numbers exist.
+function SpaceParts({ space }: { space: Space }) {
+  const parts = spaceParts(space);
+  if (parts.length === 0) return null;
+  return (
+    <div className="grid gap-1.5 border-t border-border pt-3">
+      <p className="text-xs font-semibold text-text-soft">What is using the information space</p>
+      {parts.map((p) => (
+        <p key={p.label} className="flex justify-between gap-3 text-[13px]">
+          <span className="min-w-0 text-text-soft">{p.label}</span>
+          <span className="shrink-0 font-medium tabular-nums">{megabytes(p.bytes)}</span>
+        </p>
+      ))}
+    </div>
   );
 }
 
@@ -102,8 +120,8 @@ export default function UsagePanel({ domain, state, emails, space }: { domain: D
         <p className="text-[13px] text-text-soft">{note || "Find the date where you bought the domain, for example Namecheap, under Domain List."}</p>
       </form>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
-        <Meter title="Emails sent" note={emailWords(emails)} rows={emails.ok ? emailRows(emails) : []} />
-        <Meter title="Database space" note={spaceWords(space)} rows={space.ok ? spaceRows(space) : []} warn={spaceWarning(space)} />
+        <Meter title="Emails sent" note={emailWords(emails)} rows={emails.ok ? emailRows(emails) : []} warn={emailWarning(emails)} />
+        <Meter title="Database space" note={spaceWords(space)} rows={space.ok ? spaceRows(space) : []} warn={spaceWarning(space)} extra={<SpaceParts space={space} />} />
       </ul>
     </div>
   );

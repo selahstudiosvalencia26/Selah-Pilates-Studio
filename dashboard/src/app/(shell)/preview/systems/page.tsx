@@ -13,6 +13,7 @@ import { readEmails, readSpace } from "@/shell/usage/numbers";
 import UsagePanel from "@/shell/usage/UsagePanel";
 import HealthPanel from "@/shell/usage/HealthPanel";
 import { whereToCheck } from "@/shell/usage/links";
+import { readVercel } from "@/shell/usage/vercelRead";
 import WhereToCheck from "@/shell/usage/WhereToCheck";
 import { readHealth } from "@/shell/usage/healthRead";
 import { isOwner } from "@/shell/systems/owner";
@@ -45,7 +46,7 @@ export default async function SystemsPage() {
   if (!(await isOwner())) notFound();
   const { systems, failed } = loadSystems();
   const services = checkServices(systems);
-  const [domain, emails, space, health] = await Promise.all([readDomain(), readEmails(), readSpace(), readHealth()]);
+  const [domain, emails, space, health, vercel] = await Promise.all([readDomain(), readEmails(), readSpace(), readHealth(), readVercel()]);
   const master = isMaster(); // only the master offers systems to add
   const more = master ? notAdded(systems.map((s) => s.id)) : [];
   const first = more.filter((o) => o.group === "first");
@@ -87,7 +88,7 @@ export default async function SystemsPage() {
             What can run out
           </h2>
           <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
-          <WhereToCheck places={whereToCheck(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", emails.ok ? emails.via : "gmail")} />
+          <WhereToCheck places={whereToCheck(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", emails.ok ? emails.via : "gmail")} vercel={vercel} />
         </section>
 
         <section aria-labelledby="running" className="grid grid-cols-[minmax(0,1fr)] gap-2">

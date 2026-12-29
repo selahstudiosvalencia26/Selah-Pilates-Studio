@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countDays, leftRows, megabytes, SPACE_LIMITS, spaceWarning } from "./count";
+import { countDays, emailWarning, leftRows, megabytes, SPACE_LIMITS, spaceParts, spaceWarning } from "./count";
 
 describe("what can run out", () => {
   it("adds up what was sent today and this month", () => {
@@ -25,6 +25,23 @@ describe("what can run out", () => {
     ]);
     expect(leftRows({ ok: false, why: "off" }, { ok: false, why: "off" })).toEqual([]);
     expect(leftRows({ ok: true, today: 900, month: 900, via: "gmail" }, { ok: false, why: "missing" })[0]?.words).toBe("0 of 500");
+  });
+  it("says what is using the space, biggest first, and nothing until the numbers exist", () => {
+    const mb = 1024 * 1024;
+    expect(spaceParts({ ok: true, database: 13 * mb, files: 0 })).toEqual([]);
+    const parts = spaceParts({ ok: true, database: 13 * mb, files: 0, parts: { receipts: 3 * mb, receiptCount: 5, documents: 4 * mb, bookings: 1 * mb } });
+    expect(parts.map((p) => [p.label, p.bytes / mb])).toEqual([
+      ["Supabase itself (cannot be removed)", 8],
+      ["Payment screenshots (5)", 3],
+      ["Saved settings and website words", 1],
+      ["Bookings", 1],
+    ]);
+  });
+  it("warns when today's emails are close to the day's limit", () => {
+    expect(emailWarning({ ok: true, today: 100, month: 100, via: "gmail" })).toBeNull();
+    expect(emailWarning({ ok: true, today: 350, month: 350, via: "gmail" })).toMatch(/350 of 500/);
+    expect(emailWarning({ ok: true, today: 80, month: 80, via: "resend" })).toMatch(/80 of 100/);
+    expect(emailWarning({ ok: false, why: "off" })).toBeNull();
   });
   it("writes sizes in plain words", () => {
     expect(megabytes(0)).toBe("0 MB");

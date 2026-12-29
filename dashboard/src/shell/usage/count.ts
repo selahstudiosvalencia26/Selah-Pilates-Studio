@@ -4,7 +4,32 @@ export const EMAIL_LIMITS = { gmail: { day: 500, month: 15000 }, resend: { day: 
 export const SPACE_LIMITS = { database: 500 * 1024 * 1024, files: 1024 * 1024 * 1024 };
 
 export type EmailCount = { ok: true; today: number; month: number; via: "gmail" | "resend" } | { ok: false; why: "off" };
-export type Space = { ok: true; database: number; files: number } | { ok: false; why: "off" | "missing" };
+// "parts" says what the database space is used by; it is missing until db/006_usage_detail.sql has been run.
+export type SpaceParts = { receipts: number; receiptCount: number; documents: number; bookings: number };
+export type Space = { ok: true; database: number; files: number; parts?: SpaceParts } | { ok: false; why: "off" | "missing" };
+
+export type Part = { label: string; bytes: number };
+
+/** What the database space is used by, biggest first, in plain words. The part nobody can remove is named as such. */
+export function spaceParts(s: Space): Part[] {
+  if (!s.ok || !s.parts) return [];
+  const { receipts, receiptCount, documents, bookings } = s.parts;
+  const parts: Part[] = [
+    { label: `Payment screenshots (${receiptCount})`, bytes: receipts },
+    { label: "Saved settings and website words", bytes: Math.max(0, documents - receipts) },
+    { label: "Bookings", bytes: bookings },
+    { label: "Supabase itself (cannot be removed)", bytes: Math.max(0, s.database - documents - bookings) },
+  ];
+  return parts.sort((a, b) => b.bytes - a.bytes);
+}
+
+/** A plain warning when today's emails are close to the day's limit. */
+export function emailWarning(e: EmailCount): string | null {
+  if (!e.ok) return null;
+  const day = EMAIL_LIMITS[e.via].day;
+  if (e.today / day < FULL_WARNING) return null;
+  return `Getting close: ${e.today} of ${day} sent today. Over the limit, emails stop until tomorrow.`;
+}
 
 // From this share of the free limit, the Systems page says space is getting full. Receipt screenshots and photos fill it, not bookings.
 export const FULL_WARNING = 0.7;
