@@ -31,8 +31,8 @@ export function Footer() {
   ];
 
   return (
-    <footer className="bg-page px-3 pb-3 pt-3 sm:px-5 sm:pt-5 md:pb-5">
-      <div className="on-dark rounded-panel bg-ink px-6 pt-8 text-page sm:px-12 sm:pt-10">
+    <footer className="bg-page">
+      <div className="on-dark rounded-panel rounded-b-none bg-ink px-6 pt-8 text-page sm:px-12 sm:pt-10">
         <div className="mx-auto max-w-page">
           <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
             <p className="text-balance font-serif text-[clamp(1.75rem,3vw,2.5rem)] leading-tight">
