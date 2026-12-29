@@ -110,7 +110,7 @@ export function PayStep({
             ) : (
               <Copy aria-hidden="true" size={16} />
             )}
-            {copied === "ref" ? "Copied" : "Copy"}
+            <span className="sr-only sm:not-sr-only">{copied === "ref" ? "Copied" : "Copy"}</span>
           </span>
         </button>
       )}
