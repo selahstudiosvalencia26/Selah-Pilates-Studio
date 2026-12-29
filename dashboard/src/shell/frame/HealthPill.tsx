@@ -115,9 +115,11 @@ export default function HealthPill() {
         aria-expanded={open}
         aria-label={pill.words}
         onClick={() => (open ? close() : setOpen(true))}
-        className={`flex items-center gap-2 rounded-full border bg-card text-[13px] max-lg:h-9 max-lg:w-9 max-lg:justify-center lg:px-3.5 lg:py-2 font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
+        className={`flex items-center gap-2 rounded-full border bg-card text-[13px] max-lg:h-9 max-lg:px-3 lg:px-3.5 lg:py-2 font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
       >
         <span aria-hidden className={`h-2 w-2 rounded-full ${bad ? "bg-danger" : "bg-success"}`} />
+        {/* On a phone, short: "Status" when all is fine, and the problem itself when not. */}
+        <span className="lg:hidden">{bad ? pill.words : "Status"}</span>
         <span className="max-lg:hidden">{pill.words}</span>
       </button>
     </div>
