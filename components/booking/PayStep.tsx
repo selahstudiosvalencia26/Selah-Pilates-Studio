@@ -100,8 +100,8 @@ export function PayStep({
           onClick={() => void copy(ref, "ref")}
           className="mt-6 flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl bg-page px-5 text-left text-base transition-colors hover:bg-stone focus-visible:outline-2 focus-visible:outline-ink"
         >
-          <span>
-            <span className="block text-sm text-muted">Booking ID</span>
+          <span className="flex min-w-0 items-baseline gap-3">
+            <span className="shrink-0 text-sm text-muted">Booking ID</span>
             <span className="font-medium tracking-[0.12em]">{ref}</span>
           </span>
           <span className="inline-flex items-center gap-1.5 text-sm">
