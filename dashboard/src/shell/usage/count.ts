@@ -48,17 +48,16 @@ export function spaceWarning(s: Space): string | null {
 
 export type Left = { label: string; words: string; used: number };
 
-/** What is left, in plain words, for the little status card: emails today, and room for information and photos. Only what is known. */
+/** What is used, in the same words as the Systems page, for the little status card: emails today, information and photos. Only what is known. */
 export function leftRows(emails: EmailCount, space: Space): Left[] {
   const rows: Left[] = [];
   if (emails.ok) {
     const day = EMAIL_LIMITS[emails.via].day;
-    rows.push({ label: "Emails left today", words: `${Math.max(0, day - emails.today)} of ${day}`, used: emails.today / day });
+    rows.push({ label: "Emails today", words: `${emails.today} of ${day}`, used: emails.today / day });
   }
   if (space.ok) {
-    const left = (limit: number, used: number) => `${megabytes(Math.max(0, limit - used))} of ${megabytes(limit)}`;
-    rows.push({ label: "Information space left", words: left(SPACE_LIMITS.database, space.database), used: space.database / SPACE_LIMITS.database });
-    rows.push({ label: "Photo space left", words: left(SPACE_LIMITS.files, space.files), used: space.files / SPACE_LIMITS.files });
+    rows.push({ label: "Information", words: `${megabytes(space.database)} of ${megabytes(SPACE_LIMITS.database)}`, used: space.database / SPACE_LIMITS.database });
+    rows.push({ label: "Photos", words: `${megabytes(space.files)} of ${megabytes(SPACE_LIMITS.files)}`, used: space.files / SPACE_LIMITS.files });
   }
   return rows;
 }

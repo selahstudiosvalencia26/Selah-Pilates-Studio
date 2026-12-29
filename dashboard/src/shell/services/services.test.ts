@@ -11,6 +11,12 @@ describe("services", () => {
     expect(out[0]).toMatchObject({ connected: false, missing: ["NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"] });
   });
 
+  it("shows email as connected through Gmail when the studio's Gmail is set up, even without Resend", () => {
+    const out = checkServices([], { GMAIL_USER: "a@gmail.com", GMAIL_APP_PASSWORD: "abcd efgh" });
+    expect(out.find((s) => s.id === "resend")).toMatchObject({ name: "Email through Gmail", connected: true, missing: [] });
+    expect(JSON.stringify(out)).not.toContain("abcd");
+  });
+
   it("counts a blank value as missing, and never returns a value", () => {
     const out = checkServices([], { RESEND_API_KEY: "   ", EMAIL_FROM: "secret@b.co", NEXT_PUBLIC_SUPABASE_URL: "u", NEXT_PUBLIC_SUPABASE_ANON_KEY: "k", SUPABASE_SERVICE_ROLE_KEY: "s" });
     expect(out[0].connected).toBe(true);

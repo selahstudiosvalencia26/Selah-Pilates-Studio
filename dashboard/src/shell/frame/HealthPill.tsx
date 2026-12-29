@@ -110,7 +110,7 @@ export default function HealthPill() {
           </ul>
           {pill.left.length > 0 && (
             <div className="grid gap-2.5 border-t border-border pt-3">
-              <p className="text-xs font-semibold text-text-soft">What is left</p>
+              <p className="text-xs font-semibold text-text-soft">How full it is</p>
               {pill.warnings.map((w) => (
                 <p key={w} role="status" className="font-medium text-warning">
                   {w}
@@ -123,7 +123,7 @@ export default function HealthPill() {
                     <span className="font-medium tabular-nums">{r.words}</span>
                   </p>
                   <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-selected">
-                    <span className={`block h-full rounded-full ${r.used >= FULL_WARNING ? "bg-warning" : "bg-accent"}`} style={{ width: `${Math.min(100, Math.max(0, (1 - r.used) * 100))}%` }} />
+                    <span className={`block h-full rounded-full ${r.used >= FULL_WARNING ? "bg-warning" : "bg-accent"}`} style={{ width: `${Math.min(100, r.used > 0 ? Math.max(2, r.used * 100) : 0)}%` }} />
                   </span>
                 </div>
               ))}

@@ -77,6 +77,10 @@ export function checkServices(systems: (Needs & Pick<Manifest, "name">)[], env: 
   for (const s of systems) for (const id of s.optionalServices ?? []) if (!required.has(id)) add(id, s.name);
 
   return SERVICE_IDS.filter((id) => users.has(id)).map((id) => {
+    // Email goes out through the studio's Gmail when it is set up (it wins over Resend), so the list says so instead of asking for Resend.
+    if (id === "resend" && filled(env.GMAIL_USER) && filled(env.GMAIL_APP_PASSWORD)) {
+      return { id, name: "Email through Gmail", why: "Sending email, like booking confirmations and sign-in codes", connected: true, missing: [], neededBy: users.get(id) ?? [], optional: !required.has(id) };
+    }
     const missing = SERVICES[id].vars.filter((v) => !filled(env[v]));
     return { id, name: SERVICES[id].name, why: SERVICES[id].why, connected: missing.length === 0, missing, neededBy: users.get(id) ?? [], optional: !required.has(id) };
   });
