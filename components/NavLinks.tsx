@@ -7,15 +7,12 @@ import { pages } from "@/content/pages";
 
 type Box = { x: number; w: number };
 
-// The page links. A soft pill sits on the current page and slides when the page changes. `light` is for sitting over a photo.
-// A soft pill follows the mouse (or the keyboard focus) from link to link.
+// The page links. A thin line sits under the current page and slides when the page changes. `light` is for sitting over a photo.
 export function NavLinks({ light = false }: { light?: boolean }) {
   const pathname = usePathname();
   const list = useRef<HTMLUListElement>(null);
   const items = useRef<(HTMLLIElement | null)[]>([]);
   const [active, setActive] = useState<Box | null>(null);
-  const [hover, setHover] = useState<Box | null>(null);
-  const [hovering, setHovering] = useState(false);
 
   const current = pages.findIndex((p) =>
     p.href === "/" ? pathname === "/" : pathname.startsWith(p.href),
@@ -33,28 +30,8 @@ export function NavLinks({ light = false }: { light?: boolean }) {
     return () => window.removeEventListener("resize", measure);
   }, [current, box]);
 
-  const point = (i: number) => {
-    setHover(box(i));
-    setHovering(true);
-  };
-
-  const pill =
-    "pointer-events-none absolute left-0 top-0 h-full rounded-full transition-[transform,width,opacity,background-color] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none";
-
   return (
-    <ul
-      ref={list}
-      className="relative flex gap-0.5 text-base"
-      onMouseLeave={() => setHovering(false)}
-      onBlur={() => setHovering(false)}
-    >
-      {hover && (
-        <span
-          aria-hidden="true"
-          className={`${pill} ${light ? "bg-page/10" : "bg-sand/50"} ${hovering ? "opacity-100" : "opacity-0"}`}
-          style={{ transform: `translateX(${hover.x}px)`, width: hover.w }}
-        />
-      )}
+    <ul ref={list} className="relative flex gap-0.5 text-base">
       {active && (
         <span
           aria-hidden="true"
@@ -71,8 +48,6 @@ export function NavLinks({ light = false }: { light?: boolean }) {
             ref={(el) => {
               items.current[i] = el;
             }}
-            onMouseEnter={() => point(i)}
-            onFocus={() => point(i)}
           >
             <Link
               href={p.href}

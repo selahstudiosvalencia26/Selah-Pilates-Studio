@@ -117,7 +117,7 @@ export default function Home() {
                 {/* A second way in: look before booking. */}
                 <Link
                   href="/class"
-                  className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-base backdrop-blur-md transition-colors duration-200 sm:px-6 sm:text-sm ${heroPhoto ? "border-page/30 bg-page/15 text-page hover:bg-page/25" : "border-ink/30 hover:bg-ink/5"}`}
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-base sm:px-6 sm:text-sm ${heroPhoto ? "glass glass-hover text-page" : "border-ink/30 backdrop-blur-md transition-colors duration-200 hover:bg-ink/5"}`}
                 >
                   {home.secondCta}
                 </Link>
@@ -140,7 +140,7 @@ export default function Home() {
               )}
             <Reveal now className="intro-rise intro-d4 hidden shrink-0 lg:block">
               <div
-                className={`w-72 rounded-panel border px-6 py-5 backdrop-blur-xl ${heroPhoto ? "border-page/25 bg-page/10 text-page" : "border-ink/15"}`}
+                className={`w-72 rounded-panel border px-6 py-5 ${heroPhoto ? "glass text-page" : "border-ink/15 backdrop-blur-xl"}`}
               >
                 <p
                   className={`text-base ${heroPhoto ? "text-page/85" : "text-muted"}`}
