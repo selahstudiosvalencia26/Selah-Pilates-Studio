@@ -74,7 +74,7 @@ Not on the page any more but still in `content/home.ts`: "Made for many kinds of
 | # | Section | Content | Source | Editable? |
 | --- | --- | --- | --- | --- |
 | 1 | Page header | "Get in touch"; line | Shared | Yes |
-| 2 | **Other ways to reach us** | Rows: Book online, Facebook, Instagram (`@selah.vlc`); Phone and Email rows appear once they exist; note "Phone and email are coming soon." | Links and numbers: Shared (`site.ts`). Row words: Shared. Phone, email: **Missing** | Yes |
+| 2 | **Other ways to reach us** | Rows: Book online, Facebook, Instagram (`@selah.bkn`); Phone and Email rows appear once they exist; note "Phone and email are coming soon." | Links and numbers: Shared (`site.ts`). Row words: Shared. Phone, email: **Missing** | Yes |
 | 3 | **Send us a message** (form) | Heading, line, fields (name, phone, class, days and times, message), "Send message", status messages | Heading and line Shared. Field labels and messages **Typed** in `ContactForm.tsx`. Class list Shared | Heading and line yes. Labels: builder. Where it goes: Messenger today, the dashboard's booking connection later (`NEXT_PUBLIC_BOOKING_URL`) |
 | 4 | **Come and visit** | Label, heading, wide map, address, opening hours, "Open in Google Maps" | Shared | Yes, through Site information and Opening hours |
 
