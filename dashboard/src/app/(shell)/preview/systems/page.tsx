@@ -11,6 +11,8 @@ import { domainState } from "@/shell/usage/domain";
 import { readDomain } from "@/shell/usage/store";
 import { readEmails, readSpace } from "@/shell/usage/numbers";
 import UsagePanel from "@/shell/usage/UsagePanel";
+import HealthPanel from "@/shell/usage/HealthPanel";
+import { readHealth } from "@/shell/usage/healthRead";
 import { isOwner } from "@/shell/systems/owner";
 import { isMaster } from "@/shell/systems/master";
 
@@ -41,7 +43,7 @@ export default async function SystemsPage() {
   if (!(await isOwner())) notFound();
   const { systems, failed } = loadSystems();
   const services = checkServices(systems);
-  const [domain, emails, space] = await Promise.all([readDomain(), readEmails(), readSpace()]);
+  const [domain, emails, space, health] = await Promise.all([readDomain(), readEmails(), readSpace(), readHealth()]);
   const master = isMaster(); // only the master offers systems to add
   const more = master ? notAdded(systems.map((s) => s.id)) : [];
   const first = more.filter((o) => o.group === "first");
@@ -83,6 +85,13 @@ export default async function SystemsPage() {
             What can run out
           </h2>
           <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
+        </section>
+
+        <section aria-labelledby="running" className="grid gap-2">
+          <h2 id="running" className="text-sm font-medium text-text-soft">
+            Is it running?
+          </h2>
+          <HealthPanel items={health.items} updatePage={health.updatePage} />
         </section>
 
         <section aria-labelledby="installed" className="grid gap-2">

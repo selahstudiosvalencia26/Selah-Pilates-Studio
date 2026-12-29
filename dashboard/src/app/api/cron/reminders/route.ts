@@ -1,4 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
+import { databaseOn, writeDocument } from "@/kit/database";
+import { CRON_DOC } from "@/shell/usage/healthRead";
 import { sendReminders } from "@/systems/booking/reminders";
 
 // Vercel calls this each morning (vercel.json, "crons") with CRON_SECRET, which only Vercel and the server know. Without that
@@ -16,10 +18,15 @@ const right = (header: string | null): boolean => {
 
 export async function GET(request: Request) {
   if (!right(request.headers.get("authorization"))) return Response.json({ ok: false }, { status: 401 });
+  // Each run leaves a note, so the Systems page can say whether the job is running and warn when a morning is missed.
+  const note = (ok: boolean, sent: number) => (databaseOn() ? writeDocument(CRON_DOC, { at: new Date().toISOString(), ok, sent }).catch(() => undefined) : Promise.resolve());
   try {
-    return Response.json({ ok: true, sent: await sendReminders() });
+    const sent = await sendReminders();
+    await note(true, sent);
+    return Response.json({ ok: true, sent });
   } catch (e) {
     console.error("reminders failed", e instanceof Error ? e.message : "unknown");
+    await note(false, 0);
     return Response.json({ ok: false }, { status: 500 });
   }
 }
