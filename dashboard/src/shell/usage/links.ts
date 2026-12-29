@@ -25,19 +25,19 @@ export function whereToCheck(projectUrl: string, via: "gmail" | "resend"): Place
   return [
     {
       title: "Website and dashboard",
-      words: "This is the one most likely to stop the website if a limit fills up. Open Usage and compare these, once a month:",
+      words: "Visitors and photos. Check it once a month. The website stops if a limit fills up.",
       href: "https://vercel.com/dashboard",
       button: "Open Vercel, then Usage",
       limits: VERCEL_LIMITS,
     },
     {
       title: "Information and photos",
-      words: "The exact space used and the traffic. Open the project, then Reports.",
+      words: "The exact space used and the traffic. Open Reports.",
       href: supabasePage(projectUrl),
       button: "Open Supabase",
     },
     via === "resend"
-      ? { title: "Emails", words: "Every email sent, and which ones failed.", href: "https://resend.com/emails", button: "Open Resend" }
-      : { title: "Emails", words: "Gmail itself knows how many emails went out today. Check the Sent folder.", href: "https://mail.google.com/mail/u/0/#sent", button: "Open Gmail Sent" },
+      ? { title: "Emails", words: "Every email sent, and which failed.", href: "https://resend.com/emails", button: "Open Resend" }
+      : { title: "Emails", words: "Check the Sent folder for today's emails.", href: "https://mail.google.com/mail/u/0/#sent", button: "Open Gmail Sent" },
   ];
 }
