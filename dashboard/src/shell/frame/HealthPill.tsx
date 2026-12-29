@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { buttonClass } from "@/kit/Button";
 import { readPill, type PillState } from "@/shell/usage/pillAction";
 
 const SYSTEMS = "/preview/systems";
@@ -59,7 +60,7 @@ export default function HealthPill() {
         <div
           role="dialog"
           aria-label="Is it running?"
-          className="relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1rem,env(safe-area-inset-bottom))] lg:w-80 lg:animate-[pill-in_150ms_ease-out] lg:rounded-xl motion-reduce:animate-none"
+          className="relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:w-80 lg:animate-[pill-in_150ms_ease-out] lg:rounded-xl motion-reduce:animate-none"
         >
           <span aria-hidden className="mx-auto h-1 w-10 rounded-full bg-border-strong lg:hidden" />
           <ul className="grid gap-3">
@@ -76,7 +77,7 @@ export default function HealthPill() {
               </li>
             ))}
           </ul>
-          <Link href={SYSTEMS} className="font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-accent">
+          <Link href={SYSTEMS} className={`${buttonClass("secondary")} mt-1 w-full justify-center`}>
             Open Systems
           </Link>
         </div>
