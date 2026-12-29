@@ -1,5 +1,6 @@
 import { after } from "next/server";
 import { isEmailOn, readEmailSettings } from "@/kit/emailSettings";
+import { sendAlert } from "@/kit/push";
 import { mailReady, canEmailCustomers, sendMail, studioAddress } from "@/kit/mailer";
 import { bookingRef } from "./ref";
 import { formatAccountNumber } from "./accountNumber";
@@ -33,13 +34,26 @@ async function send(what: What, b: Booking, zone: string) {
   await sendMail({ to: studioAddress(settings), ...alertWords(what, b, zone, link) }, settings);
 }
 
+// The same news as a pop-up on the phones that turned alerts on. Short, and only the studio's own words and the booking's own details.
+export function phoneWords(what: What, b: Booking, zone: string): { title: string; body: string; url: string; tag: string } {
+  return {
+    title: what === "booked" ? "New booking" : "Receipt received",
+    body: `${b.customerName}: ${b.eventType}, ${whenWords(b.startsAt, zone)}`,
+    url: `/booking/${b.id}`,
+    tag: `${what}-${b.id}`,
+  };
+}
+
 export function alertStudio(what: What, b: Booking, zone: string): void {
-  if (!mailReady()) return;
-  const run = () => send(what, b, zone).catch((e) => console.error("studio alert failed", e instanceof Error ? e.name : "unknown"));
+  const run = async () => {
+    await sendAlert(phoneWords(what, b, zone));
+    if (mailReady()) await send(what, b, zone);
+  };
+  const safe = () => run().catch((e) => console.error("studio alert failed", e instanceof Error ? e.name : "unknown"));
   try {
-    after(run);
+    after(safe);
   } catch {
-    void run(); // outside a request (a test)
+    void safe(); // outside a request (a test)
   }
 }
 

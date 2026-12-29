@@ -19,8 +19,10 @@ const row =
 export default function MobileMenu({
   items,
   person,
+  installHref,
 }: {
   items: MenuItem[];
+  installHref?: string;
   person: { name: string; role: string; avatarUrl?: string | null };
 }) {
   const real = usePathname();
@@ -101,6 +103,12 @@ export default function MobileMenu({
             )}
           </nav>
           <div className="grid shrink-0 gap-0.5 border-t border-sidebar-border p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {installHref && (
+              <Link href={installHref} onClick={() => sheet.current?.close()} className={`${row} text-sidebar-text hover:bg-hover hover:text-text`}>
+                <Icon name="bell" weight="medium" className="h-5 w-5 shrink-0" />
+                Install app
+              </Link>
+            )}
             <ThemeRow
               collapsed={false}
               className={`${row} text-sidebar-text hover:bg-hover hover:text-text`}

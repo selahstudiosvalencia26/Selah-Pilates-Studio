@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alertWords, customerWords } from "./notify";
+import { alertWords, customerWords, phoneWords } from "./notify";
 import type { Booking } from "./schema";
 
 const booking = { id: "abcdef012345", customerName: "Maria", phone: "0917 000 0000", eventType: "Sculpt", guests: 2, startsAt: "2026-11-30T01:00:00.000Z", deposit: "waiting", depositAmount: 70_000, notes: "" } as Booking;
@@ -16,6 +16,17 @@ describe("the studio's email about a booking", () => {
     const m = alertWords("receipt", booking, "Asia/Manila", "");
     expect(m.text).toContain("Check the money arrived");
     expect(m.text).not.toContain("Open it");
+  });
+});
+
+describe("the pop-up on the studio's phones", () => {
+  it("is short, opens the booking, and is a different pop-up for each booking and kind", () => {
+    const a = phoneWords("booked", booking, "Asia/Manila");
+    expect(a.title).toBe("New booking");
+    expect(a.body).toContain("Maria: Sculpt");
+    expect(a.url).toBe("/booking/abcdef012345");
+    expect(phoneWords("receipt", booking, "Asia/Manila").title).toBe("Receipt received");
+    expect(phoneWords("receipt", booking, "Asia/Manila").tag).not.toBe(a.tag);
   });
 });
 

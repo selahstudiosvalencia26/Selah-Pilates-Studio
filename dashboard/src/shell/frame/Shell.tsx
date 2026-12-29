@@ -31,6 +31,7 @@ export default function Shell({
           logoUrl={logoUrl}
           person={person}
           items={items}
+          installHref={health ? "/preview/settings/alerts" : undefined}
         />
         {/* The frame is locked to the screen on every device. Only the content scrolls, in the one column below, so its
           scrollbar sits at the edge of the window. The rounded edge is drawn over the content (the sticky layer), so the
@@ -43,7 +44,7 @@ export default function Shell({
                 {business}
               </p>
             </div>
-            <MobileMenu items={items} person={person} />
+            <MobileMenu items={items} person={person} installHref={health ? "/preview/settings/alerts" : undefined} />
           </header>
           <div className="frame-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain [container-type:size]">
             <ScrollLine />

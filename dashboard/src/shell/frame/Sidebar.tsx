@@ -28,11 +28,13 @@ export default function Sidebar({
   logoUrl = null,
   person,
   items,
+  installHref,
 }: {
   business: string;
   logoUrl?: string | null;
   person: { name: string; role: string; avatarUrl?: string | null };
   items: MenuItem[];
+  installHref?: string;
 }) {
   // The place being opened counts as the current one at once, so the highlight moves on the press (NavPending.tsx).
   const real = usePathname();
@@ -142,6 +144,14 @@ export default function Sidebar({
             Collapse menu
           </span>
         </button>
+        {installHref && (
+          <Link href={installHref} title={collapsed ? "Install the app" : undefined} aria-label="Install the app and turn on alerts" className={`${row} ${idle}`}>
+            <Icon name="bell" weight="medium" className="h-5 w-5 shrink-0" />
+            <span aria-hidden={collapsed} className={words(collapsed)}>
+              Install app
+            </span>
+          </Link>
+        )}
         <ThemeRow collapsed={collapsed} className={`${row} ${idle}`} />
         <SignOutRow collapsed={collapsed} className={`${row} ${idle}`} />
         {/* The person is also the way to their account (password). One less row in the menu. */}

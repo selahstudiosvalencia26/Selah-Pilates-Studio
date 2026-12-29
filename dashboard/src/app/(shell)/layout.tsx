@@ -37,6 +37,7 @@ const SETTINGS_PAGE: MenuItem = {
     { title: "Branding", href: "/preview/settings" },
     { title: "Menu", href: "/preview/settings/menu" },
     { title: "Email", href: "/preview/settings/email" },
+    { title: "Alerts", href: "/preview/settings/alerts" },
   ],
 };
 

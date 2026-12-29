@@ -8,7 +8,7 @@ import { databaseReady, mayOpen, openOnLive } from "./livePages";
 // on the server, so this is the first lock, not the only one.
 
 // Open to anyone: the sign-in screen, the reset-password page (it opens from an email link), its tab icon, and the doors the website uses (booking, and its own public words).
-const OPEN = ["/sign-in", "/reset", "/brand-icon", "/api/booking", "/api/site-content", "/api/cron"];
+const OPEN = ["/sign-in", "/reset", "/brand-icon", "/pwa-icon", "/manifest.webmanifest", "/sw.js", "/api/booking", "/api/site-content", "/api/cron"];
 
 export async function guardRequest(request: NextRequest): Promise<NextResponse> {
   const settings = supabaseSettings();
