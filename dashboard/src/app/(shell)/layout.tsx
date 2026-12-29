@@ -56,7 +56,7 @@ export default async function ShellLayout({ children }: { children: React.ReactN
   const items = [TODAY, ...applyOrder(buildMenu(systems, mine), order), ...(owner ? [PEOPLE_PAGE, SETTINGS_PAGE] : []), ...(systemsPage ? [SYSTEMS_PAGE] : [])];
 
   return (
-    <Shell business={brand.name} logoUrl={brand.logoUrl} person={{ name: signedIn?.name ?? "Sample Owner", role: owner ? "Owner" : "Team member", avatarUrl }} items={items}>
+    <Shell business={brand.name} logoUrl={brand.logoUrl} person={{ name: signedIn?.name ?? "Sample Owner", role: owner ? "Owner" : "Team member", avatarUrl }} items={items} health={systemsPage}>
       {children}
     </Shell>
   );

@@ -2,6 +2,7 @@ import type { MenuItem } from "@/shell/menu";
 import MobileMenu from "./MobileMenu";
 import BrandMark from "./BrandMark";
 import { NavPendingCover, NavPendingProvider, NavPendingScope } from "./NavPending";
+import HealthPill from "./HealthPill";
 import ScrollLine from "./ScrollLine";
 import Sidebar from "./Sidebar";
 
@@ -12,12 +13,14 @@ export default function Shell({
   logoUrl = null,
   person,
   items,
+  health = false,
   children,
 }: {
   business: string;
   logoUrl?: string | null;
   person: { name: string; role: string; avatarUrl?: string | null };
   items: MenuItem[];
+  health?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -44,6 +47,7 @@ export default function Shell({
           </header>
           <div className="frame-scroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain [container-type:size]">
             <ScrollLine />
+            {health && <HealthPill />}
             <div className="flex min-h-full flex-col">
               <div
                 aria-hidden

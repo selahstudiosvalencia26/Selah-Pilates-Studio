@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, cronHealth, databaseHealth, emailHealth, HOUR, updateHealth } from "./health";
+import { ago, cronHealth, databaseHealth, emailHealth, HOUR, healthSummary, updateHealth } from "./health";
 
 const now = new Date("2026-12-29T08:00:00Z");
 const before = (hours: number) => new Date(now.getTime() - hours * HOUR).toISOString();
@@ -47,5 +47,14 @@ describe("database and the database update", () => {
     expect(updateHealth({ status: "in_progress", conclusion: null, at: before(0) }, now).words).toMatch(/Running/);
     expect(updateHealth(null, now).level).toBe("quiet");
     expect(updateHealth(undefined, now).level).toBe("quiet");
+  });
+});
+
+describe("the status pill", () => {
+  const h = (level: "fine" | "bad" | "quiet") => ({ title: "x", level, words: "" });
+  it("says all running unless something is bad", () => {
+    expect(healthSummary([h("fine"), h("quiet")])).toEqual({ level: "fine", words: "All running" });
+    expect(healthSummary([h("fine"), h("bad")])).toEqual({ level: "bad", words: "1 thing needs a look" });
+    expect(healthSummary([h("bad"), h("bad")]).words).toBe("2 things need a look");
   });
 });

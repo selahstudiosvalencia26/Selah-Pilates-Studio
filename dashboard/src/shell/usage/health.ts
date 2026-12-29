@@ -20,11 +20,11 @@ export type CronLast = { at: string; ok: boolean; sent: number } | null;
 // The reminder job runs once each morning. Over 36 hours without a run means a morning was missed.
 export function cronHealth(last: CronLast, now: Date, secretSet: boolean, remindersOn: boolean): Health {
   const title = "Class reminders";
-  if (!secretSet) return { title, level: "bad", words: "Emails customers the day before their class. Not set up: add CRON_SECRET in Vercel so it can run." };
-  if (!last) return { title, level: "quiet", words: "Emails customers the day before their class. It runs every morning at 8:00 AM. Nothing is wrong, it has just not had its first run yet." };
-  if (now.getTime() - Date.parse(last.at) > 36 * HOUR) return { title, level: "bad", words: `Emails customers the day before their class. A morning was missed: it last ran ${ago(last.at, now)}.` };
-  if (!last.ok) return { title, level: "bad", words: `Emails customers the day before their class. The last run failed ${ago(last.at, now)}. Check Vercel, Logs.` };
-  return { title, level: "fine", words: `Emails customers the day before their class. Last ran ${ago(last.at, now)}.${remindersOn ? ` It sent ${last.sent} ${last.sent === 1 ? "reminder" : "reminders"}.` : " The reminder email is switched off, so nothing is sent. Turn it on in Settings, Email."}` };
+  if (!secretSet) return { title, level: "bad", words: "Reminds customers a day before class. Add CRON_SECRET in Vercel to start it." };
+  if (!last) return { title, level: "quiet", words: "Reminds customers a day before class. Runs daily at 8:00 AM. No run yet." };
+  if (now.getTime() - Date.parse(last.at) > 36 * HOUR) return { title, level: "bad", words: `Reminds customers a day before class. Missed a day: last ran ${ago(last.at, now)}.` };
+  if (!last.ok) return { title, level: "bad", words: `Reminds customers a day before class. Last run failed ${ago(last.at, now)}. See Vercel, Logs.` };
+  return { title, level: "fine", words: `Reminds customers a day before class. Last ran ${ago(last.at, now)}.${remindersOn ? ` Sent ${last.sent}.` : " The reminder email is switched off."}` };
 }
 
 export type LastMail = { at: string; ok: boolean; why: string } | null;
@@ -53,4 +53,11 @@ export function updateHealth(run: UpdateRun | undefined, now: Date): Health {
   if (run.status !== "completed") return { title, level: "quiet", words: "Running now." };
   if (run.conclusion === "success") return { title, level: "fine", words: `Up to date. It last ran ${ago(run.at, now)}.` };
   return { title, level: "bad", words: `The last update failed, ${ago(run.at, now)}. Open the run page to see why.` };
+}
+
+/** One line for the little pill on every page: all fine, or how many things need a look. */
+export function healthSummary(items: Health[]): { level: "fine" | "bad"; words: string } {
+  const bad = items.filter((h) => h.level === "bad").length;
+  if (bad === 0) return { level: "fine", words: "All running" };
+  return { level: "bad", words: bad === 1 ? "1 thing needs a look" : `${bad} things need a look` };
 }

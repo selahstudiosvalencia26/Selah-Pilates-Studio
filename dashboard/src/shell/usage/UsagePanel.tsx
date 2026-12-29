@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { buttonClass } from "@/kit/Button";
 import { saveDomain } from "./actions";
-import { EMAIL_LIMITS, megabytes, SPACE_LIMITS, type EmailCount, type Space } from "./count";
+import { EMAIL_LIMITS, FULL_WARNING, megabytes, SPACE_LIMITS, spaceWarning, type EmailCount, type Space } from "./count";
 import type { DomainState } from "./domain";
 import type { Domain } from "./store";
 
@@ -30,7 +30,7 @@ const emailWords = (e: EmailCount) =>
 const spaceWords = (s: Space) =>
   s.ok ? "Free plan limits." : s.why === "off" ? "Shown once Supabase is connected." : "Run the file 002_usage.sql in Supabase to see this.";
 
-function Meter({ title, rows, note }: { title: string; note: string; rows: Row[] }) {
+function Meter({ title, rows, note, warn = null }: { title: string; note: string; rows: Row[]; warn?: string | null }) {
   return (
     <li className="grid min-w-0 content-start gap-3 rounded-xl border border-border bg-card p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
@@ -41,10 +41,15 @@ function Meter({ title, rows, note }: { title: string; note: string; rows: Row[]
             <span className="font-medium tabular-nums">{r.words}</span>
           </p>
           <span aria-hidden className="h-1.5 overflow-hidden rounded-full bg-selected">
-            <span className={`block h-full rounded-full transition-[width] duration-200 motion-reduce:transition-none ${r.used / r.limit >= 0.8 ? "bg-warning" : "bg-accent"}`} style={{ width: `${Math.min(100, r.used > 0 ? Math.max(2, (r.used / r.limit) * 100) : 0)}%` }} />
+            <span className={`block h-full rounded-full transition-[width] duration-200 motion-reduce:transition-none ${r.used / r.limit >= FULL_WARNING ? "bg-warning" : "bg-accent"}`} style={{ width: `${Math.min(100, r.used > 0 ? Math.max(2, (r.used / r.limit) * 100) : 0)}%` }} />
           </span>
         </div>
       ))}
+      {warn && (
+        <p role="status" className="text-[13px] font-medium text-warning">
+          {warn}
+        </p>
+      )}
       <p className="text-[13px] text-text-soft">{note}</p>
     </li>
   );
@@ -92,7 +97,7 @@ export default function UsagePanel({ domain, state, emails, space }: { domain: D
       </form>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
         <Meter title="Emails sent" note={emailWords(emails)} rows={emails.ok ? emailRows(emails) : []} />
-        <Meter title="Database space" note={spaceWords(space)} rows={space.ok ? spaceRows(space) : []} />
+        <Meter title="Database space" note={spaceWords(space)} rows={space.ok ? spaceRows(space) : []} warn={spaceWarning(space)} />
       </ul>
     </div>
   );
