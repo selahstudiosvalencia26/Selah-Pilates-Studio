@@ -12,6 +12,7 @@ import { peso } from "./pricing";
 import type { Booking, Settings } from "./schema";
 import { bookingRef } from "./ref";
 import { nextSort, SORT_COLUMNS, sortBookings, type Sort, type SortKey } from "./sort";
+import { payState, payStateWords } from "./payState";
 import StatusTag from "./StatusTag";
 import { btn, card, field, link, pick, primary } from "./ui";
 
@@ -25,6 +26,9 @@ const COLUMNS = "lg:grid lg:grid-cols-[5.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minm
 // What is happening with the money, in a few words.
 const moneyNote = (b: Booking, rule: DepositRule & { zone: string }) => {
   if (!b.sessionKey) return depositLine(b, rule);
+  const state = payState(b);
+  if (state === "full") return "Paid in full";
+  if (state === "part") return `${peso(b.depositAmount)} paid, ${peso((b.price ?? 0) - b.depositAmount)} left`;
   if (b.deposit === "paid") return `${peso(b.depositAmount)} paid`;
   if (b.deposit === "waiting") return `${peso(b.depositAmount)} to pay`;
   return "";
@@ -198,6 +202,12 @@ export default function BookingList({ bookings: saved, zone, now, removedId, hea
                         <span className="shrink-0 rounded-md bg-selected px-2 py-0.5 text-xs font-medium text-accent-ink">Receipt sent</span>
                       )}
                       <StatusTag booking={b} />
+                      {(() => {
+                        const state = payState(b);
+                        return state ? (
+                          <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-medium ${state === "full" ? "bg-selected text-success" : "border border-border text-warning"}`}>{payStateWords(state)}</span>
+                        ) : null;
+                      })()}
                     </span>
                   </Link>
                 </li>
