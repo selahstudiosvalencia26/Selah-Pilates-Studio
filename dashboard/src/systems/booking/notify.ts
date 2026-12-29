@@ -4,6 +4,7 @@ import { sendAlert } from "@/kit/push";
 import { mailReady, canEmailCustomers, sendMail, studioAddress } from "@/kit/mailer";
 import { bookingRef } from "./ref";
 import { formatAccountNumber } from "./accountNumber";
+import { readSocialLinks, type SocialLinks } from "./links";
 import { payLabel } from "./schema";
 import { peso } from "./pricing";
 import type { Booking, Settings } from "./schema";
@@ -63,7 +64,7 @@ export function alertStudio(what: What, b: Booking, zone: string): void {
 export type ForCustomer = "received" | "confirmed" | "cancelled" | "reminder";
 const SWITCH = { received: "request-received", confirmed: "confirmed", cancelled: "declined", reminder: "reminder" } as const;
 
-export function customerWords(what: ForCustomer, b: Booking, settings: Pick<Settings, "zone" | "venue" | "payAccounts">): { subject: string; text: string } {
+export function customerWords(what: ForCustomer, b: Booking, settings: Pick<Settings, "zone" | "venue" | "payAccounts">, links: SocialLinks = { facebook: "", instagram: "" }): { subject: string; text: string } {
   const slot = `${b.eventType}, ${whenWords(b.startsAt, settings.zone)}`;
   const studio = settings.venue || "the studio";
   const owes = b.deposit === "waiting";
@@ -84,8 +85,10 @@ export function customerWords(what: ForCustomer, b: Booking, settings: Pick<Sett
     cancelled: [`Your booking was cancelled: ${slot}.`, "If this is a surprise, please message us."],
     reminder: [`A reminder: your class is tomorrow, ${slot}.`, "To cancel or reschedule, please message us."],
   }[what];
+  const reach = [links.facebook && `Facebook: ${links.facebook}`, links.instagram && `Instagram: ${links.instagram}`].filter(Boolean);
+  const message = reach.length ? ["", "Message us:", ...reach] : [];
   const subject = { received: owes ? `Pay to keep your slot: ${slot}` : `You are booked: ${slot}`, confirmed: `Confirmed: ${slot}`, cancelled: `Cancelled: ${slot}`, reminder: `Tomorrow: ${slot}` }[what];
-  return { subject, text: [...lines, "", `Booking ID: ${bookingRef(b.id)}`, studio].join("\n") };
+  return { subject, text: [...lines, ...message, "", `Booking ID: ${bookingRef(b.id)}`, studio].join("\n") };
 }
 
 /** Email the customer about their booking, if they gave an email and the studio can send to it. Never gets in the way. */
@@ -97,7 +100,7 @@ export function tellCustomer(what: ForCustomer, bookingId: string): void {
       const b = bookings.find((x) => x.id === bookingId);
       const email = await readEmailSettings();
       if (!b?.email || !isEmailOn(email, "booking", SWITCH[what], true)) return;
-      await sendMail({ to: b.email, ...customerWords(what, b, settings) }, email);
+      await sendMail({ to: b.email, ...customerWords(what, b, settings, await readSocialLinks()) }, email);
     } catch (e) {
       console.error("customer email failed", e instanceof Error ? e.name : "unknown");
     }

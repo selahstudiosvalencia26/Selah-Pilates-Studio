@@ -42,5 +42,10 @@ describe("the email to a customer", () => {
   it("says confirmed or cancelled plainly", () => {
     expect(customerWords("confirmed", booking, settings).subject).toContain("Confirmed: Sculpt");
     expect(customerWords("cancelled", booking, settings).text).toContain("was cancelled");
+    // The studio's own links are added when saved, and left out when not.
+    const links = { facebook: "https://facebook.com/selah", instagram: "https://instagram.com/selah" };
+    expect(customerWords("confirmed", booking, settings, links).text).toContain("Instagram: https://instagram.com/selah");
+    expect(customerWords("confirmed", booking, settings, links).text).toContain("Facebook: https://facebook.com/selah");
+    expect(customerWords("confirmed", booking, settings).text).not.toContain("Message us");
   });
 });
