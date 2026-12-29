@@ -87,8 +87,10 @@ export default async function SystemsPage() {
           <h2 id="usage" className="text-sm font-medium text-text-soft">
             What can run out
           </h2>
-          <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
-          <WhereToCheck places={whereToCheck(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", emails.ok ? emails.via : "gmail")} vercel={vercel} />
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+            <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
+            <WhereToCheck places={whereToCheck(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", emails.ok ? emails.via : "gmail")} vercel={vercel} />
+          </div>
         </section>
 
         <section aria-labelledby="running" className="grid grid-cols-[minmax(0,1fr)] gap-2">
