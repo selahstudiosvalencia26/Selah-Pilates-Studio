@@ -1,7 +1,6 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth/server";
 import OwnPasswordForm from "@/shell/account/OwnPasswordForm";
-import { signOut } from "@/shell/signin/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,11 +16,6 @@ export default async function WelcomePage() {
         <p className="mt-1 text-sm text-text-soft">Choose your own password to finish. Only you will know it.</p>
       </div>
       <OwnPasswordForm first />
-      <form action={signOut}>
-        <button type="submit" className="min-h-11 text-sm text-text-soft underline underline-offset-4">
-          Sign out
-        </button>
-      </form>
     </main>
   );
 }

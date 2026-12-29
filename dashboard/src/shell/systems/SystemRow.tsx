@@ -36,14 +36,14 @@ export default function SystemRow({ system: s, services = [] }: { system: Manife
           <Icon name="chevron-down" weight="medium" className="h-5 w-5 shrink-0 text-text-soft transition-transform duration-200 group-open:rotate-180" />
         </summary>
 
-        <div className="grid gap-4 pb-5 pl-10 pr-1">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-5 pl-10 pr-1 max-sm:pl-6">
           <Requirements ids={servicesFor(s)} optional={s.optionalServices} status={services} />
           {files.length > 0 && <p className="text-[13px] font-medium text-text-soft">Database files</p>}
-          <ul className="grid gap-2 empty:hidden">
+          <ul className="grid grid-cols-[minmax(0,1fr)] gap-2 empty:hidden">
             {files.map((f) => (
               <li key={f.name} className="flex items-center justify-between gap-3">
-                <span className="font-mono text-[13px]">{f.name}</span>
-                {f.sql !== null ? <CopyButton text={f.sql} label="Copy SQL" /> : <span className="text-[13px] text-warning">Not written yet</span>}
+                <span className="min-w-0 break-all font-mono text-[13px]">{f.name}</span>
+                {f.sql !== null ? <CopyButton text={f.sql} label="Copy SQL" className="shrink-0" /> : <span className="shrink-0 text-[13px] text-warning">Not written yet</span>}
               </li>
             ))}
           </ul>

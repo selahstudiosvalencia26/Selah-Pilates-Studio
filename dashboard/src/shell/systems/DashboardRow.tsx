@@ -36,7 +36,7 @@ export default function DashboardRow({ version, services }: { version: string; s
           </span>
           <Icon name="chevron-down" weight="medium" className="h-5 w-5 shrink-0 text-text-soft transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="grid gap-4 pb-5 pl-10 pr-1">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-5 pl-10 pr-1 max-sm:pl-6">
           <Requirements ids={SHELL_NEEDS} status={services} />
           <div className="grid gap-2">
             <p className="text-[13px] font-medium text-text-soft">Database files</p>

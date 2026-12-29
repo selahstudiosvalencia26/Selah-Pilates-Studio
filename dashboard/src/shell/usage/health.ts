@@ -19,12 +19,12 @@ export type CronLast = { at: string; ok: boolean; sent: number } | null;
 
 // The reminder job runs once each morning. Over 36 hours without a run means a morning was missed.
 export function cronHealth(last: CronLast, now: Date, secretSet: boolean, remindersOn: boolean): Health {
-  const title = "Reminder job";
-  if (!secretSet) return { title, level: "bad", words: "Not set up. Add CRON_SECRET in Vercel so it can run." };
-  if (!last) return { title, level: "quiet", words: "Has not run yet. It runs each morning at 8:00 AM." };
-  if (now.getTime() - Date.parse(last.at) > 36 * HOUR) return { title, level: "bad", words: `A morning was missed. It last ran ${ago(last.at, now)}.` };
-  if (!last.ok) return { title, level: "bad", words: `The last run failed, ${ago(last.at, now)}. Check Vercel, Logs.` };
-  return { title, level: "fine", words: `Last ran ${ago(last.at, now)}.${remindersOn ? ` Sent ${last.sent} ${last.sent === 1 ? "reminder" : "reminders"}.` : " The reminder email is switched off, so it sends nothing."}` };
+  const title = "Class reminders";
+  if (!secretSet) return { title, level: "bad", words: "Emails customers the day before their class. Not set up: add CRON_SECRET in Vercel so it can run." };
+  if (!last) return { title, level: "quiet", words: "Emails customers the day before their class. It runs every morning at 8:00 AM. Nothing is wrong, it has just not had its first run yet." };
+  if (now.getTime() - Date.parse(last.at) > 36 * HOUR) return { title, level: "bad", words: `Emails customers the day before their class. A morning was missed: it last ran ${ago(last.at, now)}.` };
+  if (!last.ok) return { title, level: "bad", words: `Emails customers the day before their class. The last run failed ${ago(last.at, now)}. Check Vercel, Logs.` };
+  return { title, level: "fine", words: `Emails customers the day before their class. Last ran ${ago(last.at, now)}.${remindersOn ? ` It sent ${last.sent} ${last.sent === 1 ? "reminder" : "reminders"}.` : " The reminder email is switched off, so nothing is sent. Turn it on in Settings, Email."}` };
 }
 
 export type LastMail = { at: string; ok: boolean; why: string } | null;
