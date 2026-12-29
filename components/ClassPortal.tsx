@@ -39,7 +39,7 @@ export function ClassPortal({
 
   const inside = (c: PortalClass) => (
     <>
-      <span className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-stone sm:size-28">
+      <span className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-stone [&>*]:rounded-none sm:size-28">
         {c.photo}
       </span>
       <span className="min-w-0 flex-1">

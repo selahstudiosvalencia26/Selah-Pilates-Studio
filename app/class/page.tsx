@@ -38,7 +38,8 @@ export default function ClassPage() {
         slot={`class-${item.slug}`}
         src={item.image}
         alt=""
-        className="absolute inset-0"
+        sizes="112px"
+        className="absolute inset-0 rounded-none!"
       />
     ),
   }));
