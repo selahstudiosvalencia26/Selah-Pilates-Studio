@@ -9,21 +9,19 @@ import { turnOffAlerts, turnOnAlerts, sendTestAlert } from "./actions";
 type Kind = "android" | "iphone";
 type Install = { prompt: () => Promise<unknown> };
 
-// "video" opens a YouTube search sorted by newest, so the person always lands on the latest how-to for their phone.
-const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=CAI%253D`;
-
+// "video" is the how-to the studio chose for each phone. It opens on YouTube in a new tab.
 const STEPS: Record<Kind, { title: string; steps: string[]; note: string; video: string }> = {
   android: {
     title: "Android",
     steps: ["Open this page in Chrome.", "Tap the menu (three dots, top right).", "Tap Install app (or Add to Home screen).", "Tap Install.", "Open the app from your home screen, then come back here and turn alerts on."],
     note: "If you see an Install button below, you can tap that instead.",
-    video: yt("how to install a website as an app on android chrome"),
+    video: "https://www.youtube.com/watch?v=7jlDLP5iBlM",
   },
   iphone: {
     title: "iPhone",
     steps: ["Open this page in Safari (not Chrome).", "Tap the Share button (the square with an arrow, at the bottom).", "Scroll down and tap Add to Home Screen.", "Tap Add.", "Open the app from your home screen, then come back here and turn alerts on."],
     note: "Needs iOS 16.4 or newer. iPhones only send alerts to the installed app.",
-    video: yt("how to add a website to the home screen on iphone safari"),
+    video: "https://www.youtube.com/watch?v=lKbsY8hLVaw",
   },
 };
 
