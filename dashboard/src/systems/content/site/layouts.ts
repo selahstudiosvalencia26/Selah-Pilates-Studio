@@ -35,7 +35,7 @@ export const LAYOUTS: Record<PageKind, Section[]> = {
           type: "text",
         },
         { path: ["hero", "cta"], label: "Button words", type: "text" },
-        { path: ["hero", "secondCta"], label: "Second button on phones", type: "text" },
+        { path: ["hero", "secondCta"], label: "Second button", type: "text" },
         { path: ["hero", "pointsTitle"], label: "Small heading", type: "text" },
         {
           path: ["hero", "points"],

@@ -90,16 +90,16 @@ export default function Home() {
               aria-hidden="true"
               data-hero-photo
               // Only the edges are shaded (behind the menu and behind the words), so the room itself stays bright.
-              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.55)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_42%,rgb(27_42_53/0.65)_70%,rgb(27_42_53)_100%)] sm:bg-[linear-gradient(to_top_right,rgb(27_42_53/0.6),rgb(27_42_53/0)_55%),linear-gradient(to_bottom,rgb(27_42_53/0.5)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_45%,rgb(27_42_53/0.45)_70%,rgb(27_42_53/0.8)_100%)]"
+              className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(27_42_53/0.55)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_42%,rgb(27_42_53/0.65)_70%,rgb(27_42_53)_100%)] sm:bg-[linear-gradient(to_right,rgb(27_42_53/0.62),rgb(27_42_53/0.3)_38%,rgb(27_42_53/0)_62%),linear-gradient(to_bottom,rgb(27_42_53/0.5)_0%,rgb(27_42_53/0)_24%,rgb(27_42_53/0)_45%,rgb(27_42_53/0.45)_70%,rgb(27_42_53/0.8)_100%)]"
             />
           )}
           </div>
           <div
             data-drift="words"
             // Along the bottom, over the floor, out to the edges of the card and in line with the menu above.
-            className="relative z-10 flex w-full flex-1 flex-col justify-end px-6 pb-6 pt-28 sm:px-gutter sm:pb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10"
+            className="relative z-10 flex w-full flex-1 flex-col px-6 pb-6 pt-28 sm:px-gutter sm:pb-10"
           >
-            <Reveal now>
+            <Reveal now className="mt-auto sm:my-auto">
               <HeroTitle text={home.hero.title} light={heroPhoto} />
               <p
                 className={`intro-rise intro-d2 mt-2 max-w-xl text-pretty text-lg sm:mt-3 sm:text-xl ${heroPhoto ? "text-page/90" : "text-muted"}`}
@@ -114,28 +114,33 @@ export default function Home() {
                 >
                   {home.hero.cta}
                 </LinkButton>
-                {/* A second way in, on phones: look before booking. */}
+                {/* A second way in: look before booking. */}
                 <Link
                   href="/class"
-                  className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-base backdrop-blur-md sm:hidden ${heroPhoto ? "border-page/50 text-page" : "border-ink/30"}`}
+                  className={`inline-flex min-h-11 items-center justify-center rounded-full border px-4 text-base backdrop-blur-md transition-colors duration-200 sm:px-6 sm:text-sm ${heroPhoto ? "border-page/30 bg-page/15 text-page hover:bg-page/25" : "border-ink/30 hover:bg-ink/5"}`}
                 >
                   {home.secondCta}
                 </Link>
               </div>
-              {facts.length > 0 && (
-                <ul
-                  className={`intro-rise intro-d4 mt-6 flex justify-between gap-3 border-t pt-4 text-sm sm:hidden ${heroPhoto ? "border-page/25 text-page/90" : "border-ink/20"}`}
-                >
-                  {facts.map((fact) => (
-                    <li key={fact}>{fact}</li>
-                  ))}
-                </ul>
-              )}
             </Reveal>
 
+            <div className="mt-8 flex items-end justify-between gap-10">
+              {facts.length > 0 ? (
+                <ul
+                  className={`intro-rise intro-d4 flex min-w-0 divide-x text-sm sm:text-base ${heroPhoto ? "divide-page/25 text-page/90" : "divide-ink/20"}`}
+                >
+                  {facts.map((fact) => (
+                    <li key={fact} className="px-3 first:pl-0 last:pr-0 sm:px-6">
+                      {fact}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <span />
+              )}
             <Reveal now className="intro-rise intro-d4 hidden shrink-0 lg:block">
               <div
-                className={`w-72 rounded-panel border px-6 py-5 backdrop-blur-md ${heroPhoto ? "border-page/20 bg-ink/35 text-page" : "border-ink/15"}`}
+                className={`w-72 rounded-panel border px-6 py-5 backdrop-blur-xl ${heroPhoto ? "border-page/25 bg-page/10 text-page" : "border-ink/15"}`}
               >
                 <p
                   className={`text-base ${heroPhoto ? "text-page/85" : "text-muted"}`}
@@ -159,6 +164,7 @@ export default function Home() {
                 </ol>
               </div>
             </Reveal>
+            </div>
           </div>
         </section>
       </div>
