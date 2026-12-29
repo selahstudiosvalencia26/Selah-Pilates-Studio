@@ -8,8 +8,11 @@ import Select from "@/kit/Select";
 import TimeSelect from "@/kit/TimeSelect";
 import Toggle from "@/kit/Toggle";
 import { saveSettingsAction } from "./actions";
+import Fold from "./Fold";
+import { peso } from "./pricing";
+import { clockWords } from "./time";
 import { settingsSchema, type Settings } from "./schema";
-import { btn, card, field, hintCls, labelCls, link } from "./ui";
+import { btn, field, hintCls, labelCls, link } from "./ui";
 import PayAccountsFields from "./PayAccountsFields";
 import PricingFields from "./PricingFields";
 import DepositChoice from "./DepositChoice";
@@ -45,21 +48,34 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
     });
   };
 
-  const number = (key: "leadDays" | "maxGuests" | "maxDays", label: string, hint: string) => (
+  const number = (key: "leadDays" | "maxGuests" | "maxDays", label: string) => (
     <div>
       <label htmlFor={`s-${key}`} className={labelCls}>
         {label}
       </label>
       <input id={`s-${key}`} type="number" inputMode="numeric" min={0} className={field} value={s[key]} onChange={(e) => edit({ [key]: Number(e.target.value) })} />
-      <p className={hintCls}>{hint}</p>
+    </div>
+  );
+
+  const amount = parseAmount(deposit);
+  const depositNow = !s.depositRequired ? "No deposit" : !s.payAccounts.length ? "No way to pay yet" : s.depositKind === "percent" && (!venue || s.priceType !== "none") ? `${s.depositPercent}% of the price` : amount === null ? "Check the amount" : peso(amount);
+  const openDays = ORDER.flatMap((d) => {
+    const v = s.hours[d];
+    return v === "closed" ? [] : [`${clockWords(v.open)} to ${clockWords(v.close)}`];
+  });
+  const hoursNow = !openDays.length ? "Closed every day" : `${openDays.length === 7 ? "Every day" : `${openDays.length} days a week`}, ${new Set(openDays).size === 1 ? openDays[0] : "times differ"}`;
+  const monday = s.hours.mon;
+  const nameBox = (
+    <div>
+      <label htmlFor="s-venue" className={labelCls}>
+        {venue ? "Venue name" : "Studio name"}
+      </label>
+      <input id="s-venue" className={field} value={s.venue} maxLength={80} onChange={(e) => edit({ venue: e.target.value })} />
     </div>
   );
 
   const depositSection = (
-          <section className="grid gap-3" aria-labelledby="dep-h">
-            <h2 id="dep-h" className="text-base font-medium">
-              Deposit
-            </h2>
+          <Fold title="Deposit and payment" now={depositNow}>
             <Toggle checked={s.depositRequired} onChange={(on) => edit({ depositRequired: on })} label={venue ? "Customers pay a deposit to get the date" : "Customers pay a deposit to keep their slot"} hint={venue ? "The date is theirs only after they pay." : "Add a way to pay below. With none, no deposit is asked."} />
             {s.depositRequired && <Toggle checked={s.holdWhilePaying} onChange={(on) => edit({ holdWhilePaying: on })} label={venue ? "Hold the date while someone is paying" : "Hold the slot while someone is paying"} hint={venue ? "Others see it as on hold until the time to pay ends." : "Nobody else can take it until the time to pay ends."} />}
             {venue && s.depositRequired && (
@@ -97,25 +113,19 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
                 </div>
               </div>
             )}
-          </section>
+            {s.depositRequired && <PayAccountsFields value={s.payAccounts} onChange={(payAccounts) => edit({ payAccounts })} />}
+          </Fold>
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-8" aria-label="Booking settings">
-      <div>
-        <label htmlFor="s-venue" className={labelCls}>
-          {venue ? "Venue name" : "Studio name"}
-        </label>
-        <input id="s-venue" className={field} value={s.venue} maxLength={80} onChange={(e) => edit({ venue: e.target.value })} />
-      </div>
-
+    <form onSubmit={submit} noValidate className="grid gap-3" aria-label="Booking settings">
       {venue ? (
         <>
-          <section className="grid gap-3" aria-labelledby="hours-h">
-            <h2 id="hours-h" className="text-base font-medium">
-              Opening hours
-            </h2>
-            <ul className={`${card} divide-y divide-border`}>
+          <Fold title="Opening hours" now={hoursNow}>
+            <button type="button" className={`${link} justify-self-start`} onClick={() => edit({ hours: Object.fromEntries(ORDER.map((d) => [d, monday])) as Settings["hours"] })}>
+              Use Monday&apos;s hours for every day
+            </button>
+            <ul className="divide-y divide-border">
               {ORDER.map((d) => {
                 const v = s.hours[d];
                 return (
@@ -137,42 +147,43 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
                 );
               })}
             </ul>
-          </section>
+          </Fold>
+          <Fold title="Booking rules" now={`${s.maxGuests} guests, up to ${s.maxDays} ${s.maxDays === 1 ? "day" : "days"}, book ${s.leadDays} ${s.leadDays === 1 ? "day" : "days"} ahead`}>
+          {nameBox}
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {number("leadDays", "Days of notice", "How many days ahead a customer must ask. 0 means same day.")}
-            {number("maxGuests", "Most guests", "Requests above this are refused.")}
-            {number("maxDays", "Most days in a row", "How many days one booking can cover. 1 means one day only.")}
+            {number("leadDays", "Book ahead (days)")}
+            {number("maxGuests", "Max guests")}
+            {number("maxDays", "Max days per booking")}
             <div>
               <label htmlFor="s-step" className={labelCls}>
                 Start times every
               </label>
               <Select id="s-step" label="Start times every" value={String(s.slotMinutes)} onChange={(x) => edit({ slotMinutes: Number(x) })} options={[15, 30, 60].map((m) => ({ value: String(m), label: `${m} minutes` }))} />
-              <p className={hintCls}>The times a customer can pick from.</p>
             </div>
           </div>
+          </Fold>
           {depositSection}
+          <Fold title="Prices" now={s.priceType === "none" ? "Not shown" : s.priceType === "hour" ? `${peso(Math.max(s.hourPrice, 0))} an hour` : `${s.packages.length} ${s.packages.length === 1 ? "package" : "packages"}`}>
+            <PricingFields value={s} edit={edit} />
+          </Fold>
         </>
       ) : (
         <>
-        <p className="text-sm text-text-soft">
-          Add or change your weekly classes in{" "}
-          <Link href="/booking/schedule" className={link}>
-            Schedule
-          </Link>
-          .
-        </p>
-        {depositSection}
+          <p className="mb-1 text-sm text-text-soft">
+            Add or change your weekly classes in{" "}
+            <Link href="/booking/schedule" className={link}>
+              Schedule
+            </Link>
+            .
+          </p>
+          <Fold title="Studio name" now={s.venue}>
+            {nameBox}
+          </Fold>
+          {depositSection}
         </>
       )}
 
-      {venue && <PricingFields value={s} edit={edit} />}
-
-      {s.depositRequired && <PayAccountsFields value={s.payAccounts} onChange={(payAccounts) => edit({ payAccounts })} />}
-
-      <section className="grid gap-3" aria-labelledby="closed-h">
-        <h2 id="closed-h" className="text-base font-medium">
-          Closed dates
-        </h2>
+      <Fold title="Closed dates" now={s.closedDates.length ? `${s.closedDates.length} ${s.closedDates.length === 1 ? "date" : "dates"}` : "None"}>
         <p className={hintCls}>Holidays or days off. {venue ? "Nobody can ask for these dates." : "No classes run on these dates."}</p>
         <div className="flex gap-2">
           <input type="date" aria-label="Add a closed date" className={field} value={closed} onChange={(e) => setClosed(e.target.value)} />
@@ -191,7 +202,7 @@ export default function SettingsForm({ initial }: { initial: Settings }) {
             ))}
           </ul>
         )}
-      </section>
+      </Fold>
 
       <SaveBar dirty={changed} pending={pending} label="Save settings" message={message ? { text: message.text, bad: message.bad } : null} />
     </form>

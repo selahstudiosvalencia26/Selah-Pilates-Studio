@@ -19,7 +19,7 @@ export default function Toggle({ checked, onChange, label, hint, disabled = fals
         onClick={() => onChange(!checked)}
         className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none ${checked ? "border-accent bg-accent" : "border-border-strong bg-surface"}`}
       >
-        <span aria-hidden className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-card shadow-sm transition-transform duration-150 motion-reduce:transition-none ${checked ? "translate-x-5" : ""}`} />
+        <span aria-hidden className={`absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-card shadow-sm transition-transform duration-150 motion-reduce:transition-none ${checked ? "translate-x-5" : ""}`} />
         <span className="sr-only">{checked ? "On" : "Off"}</span>
       </button>
     </label>

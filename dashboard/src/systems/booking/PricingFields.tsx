@@ -29,7 +29,7 @@ export default function PricingFields({ value: s, edit }: Props) {
   return (
     <>
       <section className="grid gap-3" aria-labelledby="price-h">
-        <h2 id="price-h" className="text-base font-medium">
+        <h2 id="price-h" className="sr-only">
           Prices
         </h2>
         <div>
