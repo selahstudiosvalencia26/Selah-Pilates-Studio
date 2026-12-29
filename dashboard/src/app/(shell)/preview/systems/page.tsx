@@ -50,8 +50,8 @@ export default async function SystemsPage() {
   const asked = more.filter((o) => o.group === "asked");
 
   return (
-    <div className={`grid gap-12 ${master ? "lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16" : ""}`}>
-      <div className="grid content-start gap-12">
+    <div className={`grid grid-cols-[minmax(0,1fr)] gap-12 ${master ? "lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-16" : ""}`}>
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-12">
         <div>
           <h1 className="text-2xl font-semibold tracking-[-0.015em]">Systems</h1>
           <p className="mt-1 text-text-soft">
@@ -59,7 +59,7 @@ export default async function SystemsPage() {
           </p>
         </div>
 
-        <section aria-labelledby="connections" className="grid gap-2">
+        <section aria-labelledby="connections" className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <h2 id="connections" className="text-sm font-medium text-text-soft">
             Connections
           </h2>
@@ -72,7 +72,7 @@ export default async function SystemsPage() {
                   <span className="block text-[13px] text-text-soft">
                     {c.why} · used by {c.neededBy.join(", ")}
                   </span>
-                  {!c.connected && <span className={`block font-mono text-[13px] ${c.optional ? "text-text-soft" : "text-warning"}`}>{c.optional ? "To turn it on, add" : "Add"} {process.env.NODE_ENV === "production" ? "in Vercel" : "to .env.local"}: {c.missing.join(", ")}</span>}
+                  {!c.connected && <span className={`block break-words font-mono text-[13px] ${c.optional ? "text-text-soft" : "text-warning"}`}>{c.optional ? "To turn it on, add" : "Add"} {process.env.NODE_ENV === "production" ? "in Vercel" : "to .env.local"}: {c.missing.join(", ")}</span>}
                 </span>
                 <span className="text-[13px] text-text-soft">{c.connected ? "Connected" : c.optional ? "Optional" : "Not connected"}</span>
               </li>
@@ -80,21 +80,21 @@ export default async function SystemsPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="usage" className="grid gap-2">
+        <section aria-labelledby="usage" className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <h2 id="usage" className="text-sm font-medium text-text-soft">
             What can run out
           </h2>
           <UsagePanel domain={domain} state={domainState(domain.renewsOn, todayInZone("Asia/Manila"))} emails={emails} space={space} />
         </section>
 
-        <section aria-labelledby="running" className="grid gap-2">
+        <section aria-labelledby="running" className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <h2 id="running" className="text-sm font-medium text-text-soft">
             Is it running?
           </h2>
           <HealthPanel items={health.items} updatePage={health.updatePage} />
         </section>
 
-        <section aria-labelledby="installed" className="grid gap-2">
+        <section aria-labelledby="installed" className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <h2 id="installed" className="text-sm font-medium text-text-soft">
             Installed
           </h2>

@@ -63,8 +63,10 @@ export default defineSystem({
       default: ["owner"],
     },
   ],
-  tables: ["content_pages", "content_blocks", "content_media"],
-  migrations: ["001_create_tables.sql"],
+  // The website's words, photos and settings are kept in the shared dashboard_documents table and the site-photos bucket (db/004_dashboard.sql),
+  // so this system has no tables or database files of its own.
+  tables: [],
+  migrations: [],
   labels: {},
   today: [
     {
@@ -78,10 +80,5 @@ export default defineSystem({
     { id: "page", method: "GET", fields: [] },
     { id: "site", method: "GET", fields: [] },
   ],
-  search: {
-    table: "content_pages",
-    fields: ["title"],
-    permission: "content.view",
-  },
   provides: ["getPublishedPage", "getSiteInfo"],
 });

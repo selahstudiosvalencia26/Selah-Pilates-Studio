@@ -9,7 +9,7 @@ import type { Domain } from "./store";
 
 // What can run out: the domain, the emails and the database space. Only what is truly known is shown as a number;
 // the rest says why not, or where to look.
-const box = "h-11 w-full rounded-xl border border-border-strong bg-card px-3 text-base text-text sm:text-sm focus-visible:outline-2 focus-visible:outline-accent";
+const box = "h-11 w-full min-w-0 rounded-xl border border-border-strong bg-card px-3 text-base text-text sm:text-sm focus-visible:outline-2 focus-visible:outline-accent";
 const tone = { fine: "text-success", soon: "text-warning", lapsed: "text-danger" } as const;
 
 type Row = { label: string; used: number; limit: number; words: string };
@@ -32,7 +32,7 @@ const spaceWords = (s: Space) =>
 
 function Meter({ title, rows, note }: { title: string; note: string; rows: Row[] }) {
   return (
-    <li className="grid content-start gap-3 rounded-xl border border-border bg-card p-4">
+    <li className="grid min-w-0 content-start gap-3 rounded-xl border border-border bg-card p-4">
       <h3 className="text-sm font-semibold">{title}</h3>
       {rows.map((r) => (
         <div key={r.label} className="grid gap-1.5">
@@ -67,15 +67,15 @@ export default function UsagePanel({ domain, state, emails, space }: { domain: D
   };
 
   return (
-    <div className="grid gap-3">
-      <form onSubmit={save} noValidate aria-label="Domain renewal" className="grid gap-3 rounded-xl border border-border bg-card p-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      <form onSubmit={save} noValidate aria-label="Domain renewal" className="grid grid-cols-[minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card p-4">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h3 className="text-sm font-semibold">Domain{saved.name ? ` · ${saved.name}` : ""}</h3>
           <span role="status" className={`text-[13px] ${state ? tone[state.level] : "text-text-soft"}`}>
             {state ? state.words : "Add your renewal date to be reminded."}
           </span>
         </div>
-        <div className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
           <label className="grid gap-1.5 text-[13px] font-medium">
             Domain name
             <input className={box} value={v.name} placeholder="yourshop.com" autoComplete="off" onChange={(e) => (setV({ ...v, name: e.target.value }), setNote(""))} />
@@ -90,7 +90,7 @@ export default function UsagePanel({ domain, state, emails, space }: { domain: D
         </div>
         <p className="text-[13px] text-text-soft">{note || "Find the date where you bought the domain, for example Namecheap, under Domain List."}</p>
       </form>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
         <Meter title="Emails sent" note={emailWords(emails)} rows={emails.ok ? emailRows(emails) : []} />
         <Meter title="Database space" note={spaceWords(space)} rows={space.ok ? spaceRows(space) : []} />
       </ul>

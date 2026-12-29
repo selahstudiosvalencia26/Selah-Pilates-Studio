@@ -7,9 +7,9 @@ const tone = { fine: "text-success", bad: "text-danger", quiet: "text-text-soft"
 
 export default function HealthPanel({ items, updatePage }: { items: Health[]; updatePage: string | null }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2">
+    <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
       {items.map((h) => (
-        <li key={h.title} className="grid content-start gap-2 rounded-xl border border-border bg-card p-4">
+        <li key={h.title} className="grid min-w-0 content-start gap-2 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center justify-between gap-3">
             <h3 className="text-sm font-semibold">{h.title}</h3>
             <span className={`flex items-center gap-2 text-[13px] font-medium ${tone[h.level]}`}>
