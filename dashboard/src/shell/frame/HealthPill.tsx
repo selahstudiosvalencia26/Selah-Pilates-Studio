@@ -18,6 +18,7 @@ export default function HealthPill() {
   const path = usePathname();
   const [pill, setPill] = useState<PillState | null>(null);
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [moving, setMoving] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const hidden = path.startsWith(SYSTEMS);
@@ -54,11 +55,22 @@ export default function HealthPill() {
     };
   }, []);
 
+  // Closing plays the same motion backwards, then removes the drawer. With reduced motion it closes at once.
+  const close = () => {
+    if (!open || closing) return;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) return setOpen(false);
+    setClosing(true);
+    setTimeout(() => (setOpen(false), setClosing(false)), 200);
+  };
+  const closeRef = useRef(close);
+  closeRef.current = close;
+
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
     if (!open) return;
-    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const away = (e: PointerEvent) => !box.current?.contains(e.target as Node) && closeRef.current();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     document.addEventListener("pointerdown", away);
     document.addEventListener("keydown", esc);
     return () => {
@@ -71,12 +83,12 @@ export default function HealthPill() {
   const bad = pill.level === "bad";
   return (
     <div ref={box} className={`fixed bottom-4 right-4 flex animate-[pill-in_200ms_ease-out] flex-col items-end gap-2 motion-reduce:animate-none lg:bottom-5 lg:right-8 ${open ? "z-40" : "z-[15]"} ${moving && !open ? "max-lg:pointer-events-none max-lg:opacity-0" : ""} transition-opacity duration-200 motion-reduce:transition-none`}>
-      {open && <div aria-hidden onClick={() => setOpen(false)} className="kit-fade fixed inset-0 bg-scrim lg:hidden" />}
+      {open && <div aria-hidden onClick={close} className={`fixed inset-0 bg-scrim lg:hidden ${closing ? "animate-[fade-out_200ms_ease-in_both]" : "kit-fade"}`} />}
       {open && (
         <div
           role="dialog"
           aria-label="Is it running?"
-          className="relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:w-80 lg:animate-[pill-in_150ms_ease-out] lg:rounded-xl motion-reduce:animate-none"
+          className={`relative grid gap-3 border border-border bg-card p-4 text-[13px] shadow-lg max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 ${closing ? "max-lg:animate-[sheet-out_200ms_cubic-bezier(0.4,0,1,1)_both] lg:animate-[pill-out_150ms_ease-in_both]" : "max-lg:animate-[kit-sheet_240ms_cubic-bezier(0.2,0,0,1)_both] lg:animate-[pill-in_150ms_ease-out]"} max-lg:rounded-t-2xl max-lg:border-b-0 max-lg:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:w-80 lg:rounded-xl motion-reduce:animate-none`}
         >
           <span aria-hidden className="mx-auto h-1 w-10 rounded-full bg-border-strong lg:hidden" />
           <ul className="grid gap-3">
@@ -102,7 +114,7 @@ export default function HealthPill() {
         type="button"
         aria-expanded={open}
         aria-label={pill.words}
-        onClick={() => setOpen(!open)}
+        onClick={() => (open ? close() : setOpen(true))}
         className={`flex items-center gap-2 rounded-full border bg-card text-[13px] max-lg:h-9 max-lg:w-9 max-lg:justify-center lg:px-3.5 lg:py-2 font-medium shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-accent ${bad ? "border-danger text-danger" : "border-border text-text-soft"}`}
       >
         <span aria-hidden className={`h-2 w-2 rounded-full ${bad ? "bg-danger" : "bg-success"}`} />

@@ -374,6 +374,23 @@ dialog.sheet[open]::backdrop {
   The toolbox's Select, as it opens (src/kit/Select.tsx): a popover drops in on a computer and a sheet slides up on a phone. Opacity and
   transform only, short, and still for people who ask for less motion.
 */
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pill-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
 @keyframes pill-in {
   from {
     opacity: 0;
